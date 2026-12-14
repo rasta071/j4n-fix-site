@@ -122,7 +122,7 @@ footer{border-top:1px solid #1e2d23;padding:28px 0;color:#839188;font-size:12px}
      const error=new Error("HIBP_UNAVAILABLE");throw error;
    }
    if(!response.ok) throw new Error("HIBP_UNAVAILABLE");
-   const matches=(await response.text()).split(/\\r?\\n/);
+   const matches=(await response.text()).split(String.fromCharCode(10));
    return matches.some(line=>line.split(":")[0].trim().toUpperCase()===suffix);
  }
  function friendlyAuthError(error){
