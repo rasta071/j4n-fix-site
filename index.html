@@ -55,6 +55,18 @@ footer{border-top:1px solid #1e2d23;padding:28px 0;color:#839188;font-size:12px}
   <div class="account-dashboard" id="accountDashboard" hidden>
    <div class="account-top"><div><h3>Minha conta</h3><p id="accountEmailDisplay"></p></div><button class="account-logout" id="accountLogout" type="button">Sair da conta</button></div>
    <div id="accountContent"><p class="account-muted">Carregando suas informações...</p></div>
+   <section class="suggestion-panel">
+    <h4>Enviar uma sugestão</h4>
+    <p>Compartilhe ideias, melhorias, bugs ou dúvidas. Sua mensagem será privada e enviada para análise da equipe J4N Fix.</p>
+    <form class="suggestion-form" id="suggestionForm">
+     <label>Tipo de mensagem<select id="suggestionCategory" required><option value="ideia">Ideia</option><option value="melhoria">Melhoria</option><option value="bug">Reportar um bug</option><option value="duvida">Dúvida</option><option value="outro">Outro</option></select></label>
+     <label>Título<input id="suggestionTitle" maxlength="120" minlength="4" required placeholder="Ex.: Adicionar novo perfil gamer"></label>
+     <label>Descreva sua sugestão<textarea id="suggestionDescription" maxlength="3000" minlength="10" required placeholder="Explique como isso ajudaria você..."></textarea></label>
+     <button class="cta" id="suggestionSubmit" type="submit">Enviar sugestão</button>
+     <p class="account-message" id="suggestionMessage" aria-live="polite"></p>
+    </form>
+    <div class="suggestion-list" id="suggestionList"></div>
+   </section>
   </div>
  </div>
 </section>\n<section class="section wrap" id="planos"><div class="section-head"><h2>Escolha seu plano</h2><p>Uma licença para 1 computador. Pagamento processado com segurança pela Kiwify.</p></div>
