@@ -162,7 +162,7 @@ footer{border-top:1px solid #1e2d23;padding:28px 0;color:#839188;font-size:12px}
    const payments=data.payments||[];
    let out=ultimateCountdownMarkup(licenses);
    if(!data.hasPurchases){
-     out='<div class="account-empty">'+esc(data.message||"Nenhuma compra aprovada encontrada para este e-mail.")+'<br><br>Se comprou com outro e-mail, saia e crie/entre com o e-mail correto do checkout.</div>';
+     out=ultimateCountdownMarkup(licenses)+'<div class="account-empty">'+esc(data.message||"Nenhuma compra aprovada encontrada para este e-mail.")+'<br><br>Se comprou com outro e-mail, saia e crie/entre com o e-mail correto do checkout.</div>';
    } else {
      out+='<div class="account-grid">';
      for(const item of licenses){
