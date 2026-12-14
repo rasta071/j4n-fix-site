@@ -77,21 +77,6 @@ footer{border-top:1px solid #1e2d23;padding:28px 0;color:#839188;font-size:12px}
  </div>
 </section>
 <section class="section wrap" id="planos"><div class="section-head"><h2>Escolha seu plano</h2><p>Uma licença para 1 computador. Pagamento processado com segurança pela Kiwify.</p></div>
-<div class="countdown-tool" aria-label="Contagem regressiva personalizada">
- <div class="countdown-head"><div><h3>Contagem regressiva</h3><p>Defina uma data e acompanhe quanto tempo falta.</p></div><span class="eyebrow"><i class="dot"></i> Ferramenta gratuita</span></div>
- <form class="countdown-form" id="countdownForm">
-  <label>Data de término<input id="countdownDate" type="date" required></label>
-  <label>Horário<input id="countdownTime" type="time" value="23:59" required></label>
-  <button class="cta" type="submit">Iniciar contagem</button>
- </form>
- <div class="countdown-numbers" id="countdownNumbers" aria-live="polite">
-  <div class="countdown-number"><strong id="countDays">--</strong><span>Dias</span></div>
-  <div class="countdown-number"><strong id="countHours">--</strong><span>Horas</span></div>
-  <div class="countdown-number"><strong id="countMinutes">--</strong><span>Minutos</span></div>
-  <div class="countdown-number"><strong id="countSeconds">--</strong><span>Segundos</span></div>
- </div>
- <p class="countdown-note" id="countdownNote">Escolha a data e o horário para começar. A contagem usa o relógio do seu próprio dispositivo e não representa um prazo oficial de promoção.</p>
-</div>
 <div class="plans">
 <article class="plan"><div class="plan-tag">Entrada</div><h3>Essential</h3><p class="desc">Para começar com os recursos essenciais do J4N Fix.</p><div class="price">R$ 29,90</div><div class="billing">Pagamento único · licença permanente</div><div class="rule"></div><ul class="features"><li>Acesso ao conjunto Essential</li><li>Licença para 1 computador</li><li>Correções compatíveis com o plano</li><li>Ativação vinculada ao dispositivo</li></ul><a class="cta" href="https://pay.kiwify.com.br/3V6DbXO" target="_blank" rel="noopener noreferrer">Adquirir Essential</a><p class="note">Confira os detalhes e condições no checkout.</p></article>
 <article class="plan featured"><div class="ribbon">MAIS RECURSOS</div><div class="plan-tag">Intermediário</div><h3>Performance</h3><p class="desc">Para quem quer ampliar o conjunto de ferramentas disponíveis.</p><div class="price">R$ 49,90</div><div class="billing">Pagamento único · licença permanente</div><div class="rule"></div><ul class="features"><li>Tudo do plano Essential</li><li>Recursos adicionais do Performance</li><li>Licença para 1 computador</li><li>Correções compatíveis com o plano</li></ul><a class="cta" href="https://pay.kiwify.com.br/LaEfc3C" target="_blank" rel="noopener noreferrer">Adquirir Performance</a><p class="note">Confira os detalhes e condições no checkout.</p></article>
@@ -175,7 +160,7 @@ footer{border-top:1px solid #1e2d23;padding:28px 0;color:#839188;font-size:12px}
    if(data?.error){$("accountContent").innerHTML='<div class="account-empty">'+esc(data.error)+'</div>';return;}
    const licenses=data.licenses||[];
    const payments=data.payments||[];
-   let out="";
+   let out=ultimateCountdownMarkup(licenses);
    if(!data.hasPurchases){
      out='<div class="account-empty">'+esc(data.message||"Nenhuma compra aprovada encontrada para este e-mail.")+'<br><br>Se comprou com outro e-mail, saia e crie/entre com o e-mail correto do checkout.</div>';
    } else {
@@ -197,6 +182,7 @@ footer{border-top:1px solid #1e2d23;padding:28px 0;color:#839188;font-size:12px}
    } else out+='<p class="account-muted">Nenhum pagamento registrado.</p>';
    out+='</div>';
    $("accountContent").innerHTML=out;
+   startUltimateCountdown();
    await loadSuggestions();
    $("accountContent").querySelectorAll("[data-copy-key]").forEach(btn=>btn.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(btn.dataset.copyKey);btn.textContent="Copiada!";setTimeout(()=>btn.textContent="Copiar",1400);}catch{btn.textContent="Selecione a KEY";}}));
  }
@@ -309,38 +295,47 @@ footer{border-top:1px solid #1e2d23;padding:28px 0;color:#839188;font-size:12px}
  $("accountLogout").addEventListener("click",async()=>{await client.auth.signOut();showDashboard(false);$("accountPassword").value="";message("Você saiu da conta.");});
  client.auth.onAuthStateChange((event,session)=>{if(event==="SIGNED_IN"&&session){setTimeout(()=>{location.hash="conta";loadAccount();},0);}if(event==="SIGNED_OUT")showDashboard(false);});
  let countdownInterval=null;
- function renderCountdown(target){
-   const distance=target-Date.now();
-   if(distance<=0){
-     $("countDays").textContent="00";$("countHours").textContent="00";$("countMinutes").textContent="00";$("countSeconds").textContent="00";
-     $("countdownNote").textContent="O prazo que você definiu chegou ao fim.";
-     if(countdownInterval){clearInterval(countdownInterval);countdownInterval=null;}
-     return;
+ function ultimateCountdownMarkup(licenses){
+   const ultimate=licenses.filter(item=>String(item.plan||"").toLowerCase()==="ultimate");
+   if(!ultimate.length) return '<section class="countdown-tool" aria-label="Validade do Ultimate"><div class="countdown-head"><div><h3>Validade do Ultimate</h3><p>O contador aparece automaticamente quando sua conta tem uma licença Ultimate.</p></div></div><p class="countdown-note">Nenhuma licença Ultimate vinculada a esta conta.</p></section>';
+   const eligible=ultimate.map(item=>({item,target:new Date(item.currentPeriodEnd||item.expiresAt||0).getTime()}))
+     .filter(entry=>entry.item.status==="active"&&Number.isFinite(entry.target)&&entry.target>Date.now())
+     .sort((a,b)=>b.target-a.target)[0];
+   if(!eligible){
+     const latest=ultimate[0];
+     const status=latest.status==="active"?"A validade registrada para esta licença já terminou.":"Sua licença Ultimate não está ativa no momento.";
+     return '<section class="countdown-tool" aria-label="Validade do Ultimate"><div class="countdown-head"><div><h3>Validade do Ultimate</h3><p>Prazo sincronizado com sua licença.</p></div></div><p class="countdown-note">'+esc(status)+'</p></section>';
    }
-   const days=Math.floor(distance/86400000);
-   const hours=Math.floor((distance%86400000)/3600000);
-   const minutes=Math.floor((distance%3600000)/60000);
-   const seconds=Math.floor((distance%60000)/1000);
-   $("countDays").textContent=String(days).padStart(2,"0");
-   $("countHours").textContent=String(hours).padStart(2,"0");
-   $("countMinutes").textContent=String(minutes).padStart(2,"0");
-   $("countSeconds").textContent=String(seconds).padStart(2,"0");
+   const item=eligible.item;
+   const note=item.cancelAtPeriodEnd?"Cancelamento agendado. Seu acesso permanece até o fim do período já pago.":"Contagem sincronizada automaticamente com a validade da sua assinatura.";
+   return '<section class="countdown-tool" aria-label="Validade do Ultimate"><div class="countdown-head"><div><h3>Seu Ultimate expira em</h3><p>Atualizado automaticamente pela validade registrada da sua licença.</p></div><span class="eyebrow"><i class="dot"></i> Ultimate ativo</span></div><div class="countdown-numbers" data-ultimate-target="'+eligible.target+'"><div class="countdown-number"><strong data-unit="days">--</strong><span>Dias</span></div><div class="countdown-number"><strong data-unit="hours">--</strong><span>Horas</span></div><div class="countdown-number"><strong data-unit="minutes">--</strong><span>Minutos</span></div><div class="countdown-number"><strong data-unit="seconds">--</strong><span>Segundos</span></div></div><p class="countdown-note">'+esc(note)+' Data final: '+esc(new Date(eligible.target).toLocaleString("pt-BR"))+'.</p></section>';
  }
- $("countdownForm").addEventListener("submit",(event)=>{
-   event.preventDefault();
-   const date=$("countdownDate").value;
-   const time=$("countdownTime").value;
-   if(!date||!time)return;
-   const target=new Date(date+"T"+time+":00").getTime();
-   if(!Number.isFinite(target)||target<=Date.now()){
-     $("countdownNote").textContent="Escolha uma data e um horário que ainda estejam no futuro.";
-     return;
-   }
-   if(countdownInterval)clearInterval(countdownInterval);
-   $("countdownNote").textContent="Contando até "+new Date(target).toLocaleString("pt-BR")+".";
-   renderCountdown(target);
-   countdownInterval=setInterval(()=>renderCountdown(target),1000);
- });
+ function startUltimateCountdown(){
+   if(countdownInterval){clearInterval(countdownInterval);countdownInterval=null;}
+   const counter=$("accountContent").querySelector("[data-ultimate-target]");
+   if(!counter)return;
+   const target=Number(counter.dataset.ultimateTarget);
+   const update=()=>{
+     const distance=Math.max(0,target-Date.now());
+     const values={
+       days:Math.floor(distance/86400000),
+       hours:Math.floor((distance%86400000)/3600000),
+       minutes:Math.floor((distance%3600000)/60000),
+       seconds:Math.floor((distance%60000)/1000)
+     };
+     for(const [unit,value] of Object.entries(values)){
+       const node=counter.querySelector('[data-unit="'+unit+'"]');
+       if(node)node.textContent=String(value).padStart(2,"0");
+     }
+     if(distance<=0){
+       clearInterval(countdownInterval);countdownInterval=null;
+       const note=counter.parentElement.querySelector(".countdown-note");
+       if(note)note.textContent="O período da licença chegou ao fim. Atualize a página para consultar o status mais recente.";
+     }
+   };
+   update();
+   countdownInterval=setInterval(update,1000);
+ }
  setMode("login");
  loadOAuthProviders();
  loadAccount();
