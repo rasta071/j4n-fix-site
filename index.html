@@ -166,8 +166,8 @@ footer{border-top:1px solid #1e2d23;padding:28px 0;color:#839188;font-size:12px}
    } else {
      out+='<div class="account-grid">';
      for(const item of licenses){
-       const expiry=item.permanent?"Permanente":("Válida até "+fmtDate(item.expiresAt));
-       const key=item.licenseKey?'<div class="account-key"><code>'+esc(item.licenseKey)+'</code><button type="button" data-copy-key="'+esc(item.licenseKey)+'">Copiar</button></div>':'<p class="account-muted">Sua KEY anterior foi enviada por e-mail. Para novas compras, ela também ficará disponível aqui.</p>';
+       const expiry=item.awaitingActivation?"Prazo começa na primeira ativação no aplicativo":(item.permanent?"Permanente":("Válida até "+fmtDate(item.expiresAt)));
+       const key=item.licenseKey?'<div class="account-key"><code>'+esc(item.licenseKey)+'</code><button type="button" data-copy-key="'+esc(item.licenseKey)+'">Copiar</button></div>':'<p class="account-muted">KEY ainda não disponível neste cadastro. O sistema precisa concluir a geração segura da chave para exibi-la aqui.</p>';
        const device=item.device?'<p class="account-meta">Dispositivo: '+esc(item.device.name||"Computador ativado")+' · ativado em '+fmtDate(item.device.activatedAt)+'</p>':'<p class="account-meta">Nenhum dispositivo vinculado.</p>';
        out+='<article class="account-license"><h4>J4N Fix '+esc(item.planName)+'</h4><p class="account-meta">Acesso: <strong>'+esc(statusText(item.status))+'</strong><br>Validade: '+esc(expiry)+'<br>Compra/liberação: '+fmtDate(item.purchasedAt)+'<br>Limite: '+esc(item.maxDevices||1)+' computador</p>'+device+key+'</article>';
      }
