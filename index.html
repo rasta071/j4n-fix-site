@@ -133,6 +133,7 @@ footer{border-top:1px solid #1e2d23;padding:28px 0;color:#839188;font-size:12px}
  const SUPABASE_URL = "https://nkgwturbjulxorbxuzza.supabase.co";
  const SUPABASE_KEY = "sb_publishable_jch4DPHzwgfqfERTSdaUzg_K4cgcDG0";
  const AUTH_RETURN_URL = "https://rasta071.github.io/j4n-fix-site/";
+ const ACCOUNT_RETURN_URL = "https://rasta071.github.io/j4n-fix-site/#conta";
  const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
    auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
  });
@@ -365,7 +366,7 @@ footer{border-top:1px solid #1e2d23;padding:28px 0;color:#839188;font-size:12px}
        const compromised=await checkPasswordAgainstBreaches(password);
        if(compromised) throw new Error("PASSWORD_COMPROMISED");
        const fullName=$("accountName").value.trim();
-       const {data,error}=await client.auth.signUp({email,password,options:{data:{full_name:fullName},emailRedirectTo:AUTH_RETURN_URL}});
+       const {data,error}=await client.auth.signUp({email,password,options:{data:{full_name:fullName},emailRedirectTo:ACCOUNT_RETURN_URL}});
        if(error) throw error;
        if(data.session){message("Conta criada. Carregando seus dados...");await loadAccount();}
        else {message("Conta criada. Abra o e-mail de confirmação enviado pelo J4N Fix. O link volta diretamente ao site oficial.");$("accountResend").hidden=false;}
@@ -387,7 +388,7 @@ footer{border-top:1px solid #1e2d23;padding:28px 0;color:#839188;font-size:12px}
    const email=$("accountEmail").value.trim().toLowerCase();
    if(!email){message("Informe o e-mail usado no cadastro.",true);return;}
    const button=$("accountResend");button.disabled=true;button.textContent="Enviando...";
-   const {error}=await client.auth.resend({type:"signup",email,options:{emailRedirectTo:AUTH_RETURN_URL}});
+   const {error}=await client.auth.resend({type:"signup",email,options:{emailRedirectTo:ACCOUNT_RETURN_URL}});
    button.disabled=false;button.textContent="Reenviar confirmação de e-mail";
    message(error?friendlyAuthError(error):"Solicitação de confirmação enviada. Verifique sua caixa de entrada e o spam.",Boolean(error));
  });
