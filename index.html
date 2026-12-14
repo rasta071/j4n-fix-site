@@ -166,7 +166,7 @@ footer{border-top:1px solid #1e2d23;padding:28px 0;color:#839188;font-size:12px}
    } else {
      out+='<div class="account-grid">';
      for(const item of licenses){
-       const expiry=item.awaitingActivation?"Prazo começa na primeira ativação no aplicativo":(item.permanent?"Permanente":("Válida até "+fmtDate(item.expiresAt)));
+       const expiry=item.awaitingActivation?"Prazo começa na primeira ativação no aplicativo":(item.permanent?"Permanente — não expira":("Válida até "+fmtDate(item.expiresAt)));
        const key=item.licenseKey?'<div class="account-key"><code>'+esc(item.licenseKey)+'</code><button type="button" data-copy-key="'+esc(item.licenseKey)+'">Copiar</button></div>':'<p class="account-muted">KEY ainda não disponível neste cadastro. O sistema precisa concluir a geração segura da chave para exibi-la aqui.</p>';
        const device=item.device?'<p class="account-meta">Dispositivo: '+esc(item.device.name||"Computador ativado")+' · ativado em '+fmtDate(item.device.activatedAt)+'</p>':'<p class="account-meta">Nenhum dispositivo vinculado.</p>';
        out+='<article class="account-license"><h4>J4N Fix '+esc(item.planName)+'</h4><p class="account-meta">Acesso: <strong>'+esc(statusText(item.status))+'</strong><br>Validade: '+esc(expiry)+'<br>Compra/liberação: '+fmtDate(item.purchasedAt)+'<br>Limite: '+esc(item.maxDevices||1)+' computador</p>'+device+key+'</article>';
@@ -297,7 +297,7 @@ footer{border-top:1px solid #1e2d23;padding:28px 0;color:#839188;font-size:12px}
  let countdownInterval=null;
  function ultimateCountdownMarkup(licenses){
    const ultimate=licenses.filter(item=>String(item.plan||"").toLowerCase()==="ultimate");
-   if(!ultimate.length) return '<section class="countdown-tool" aria-label="Validade do Ultimate"><div class="countdown-head"><div><h3>Validade do Ultimate</h3><p>O contador aparece automaticamente quando sua conta tem uma licença Ultimate.</p></div></div><p class="countdown-note">Nenhuma licença Ultimate vinculada a esta conta.</p></section>';
+   if(!ultimate.length) return '';
    const eligible=ultimate.map(item=>({item,target:new Date(item.currentPeriodEnd||item.expiresAt||0).getTime()}))
      .filter(entry=>entry.item.status==="active"&&Number.isFinite(entry.target)&&entry.target>Date.now())
      .sort((a,b)=>b.target-a.target)[0];
