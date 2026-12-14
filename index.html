@@ -55,6 +55,7 @@ footer{border-top:1px solid #1e2d23;padding:28px 0;color:#839188;font-size:12px}
     <p class="account-message" id="accountMessage" aria-live="polite"></p>
     <p class="account-muted" id="accountModeText">Ainda não tem conta? <button class="account-switch" type="button" id="accountModeSwitch">Criar conta</button></p>
     <button class="account-switch" type="button" id="accountForgot" style="justify-self:start">Esqueci minha senha</button>
+    <button class="account-switch" type="button" id="accountResend" style="justify-self:start" hidden>Reenviar confirmação de e-mail</button>
    </form>
   </div>
   <div class="account-dashboard" id="accountDashboard" hidden>
@@ -113,6 +114,7 @@ footer{border-top:1px solid #1e2d23;padding:28px 0;color:#839188;font-size:12px}
 (() => {
  const SUPABASE_URL = "https://nkgwturbjulxorbxuzza.supabase.co";
  const SUPABASE_KEY = "sb_publishable_jch4DPHzwgfqfERTSdaUzg_K4cgcDG0";
+ const AUTH_RETURN_URL = "https://rasta071.github.io/j4n-fix-site/";
  const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
    auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
  });
@@ -122,6 +124,27 @@ footer{border-top:1px solid #1e2d23;padding:28px 0;color:#839188;font-size:12px}
  const fmtMoney = (value,currency="BRL") => value == null ? "—" : new Intl.NumberFormat("pt-BR",{style:"currency",currency}).format(value);
  const esc = (value) => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  function message(text,error=false){ $("accountMessage").textContent=text||""; $("accountMessage").classList.toggle("error",error); }
+ function friendlyAuthError(error){
+   const code=String(error?.code||error?.error_code||"").toLowerCase();
+   const detail=String(error?.message||error||"");
+   const lower=detail.toLowerCase();
+   if(code==="email_address_not_authorized"||lower.includes("email address not authorized")){
+     return "O servidor de e-mail do projeto ainda não está liberado para enviar confirmações a clientes. É necessário configurar um SMTP próprio no Supabase.";
+   }
+   if(code==="over_email_send_rate_limit"||lower.includes("email rate limit exceeded")){
+     return "O limite de envio de e-mails foi atingido. Aguarde ou configure um SMTP próprio no Supabase.";
+   }
+   if(lower.includes("already registered")||lower.includes("user already exists")){
+     return "Este e-mail já tem cadastro. Volte para Entrar ou use Esqueci minha senha.";
+   }
+   if(code==="invalid_credentials"||lower.includes("invalid login credentials")){
+     return "E-mail ou senha incorretos. Confira os dados ou use Esqueci minha senha.";
+   }
+   if(lower.includes("password")&&(lower.includes("weak")||lower.includes("least"))){
+     return "A senha precisa ter pelo menos 8 caracteres.";
+   }
+   return detail||"Não foi possível concluir. Tente novamente.";
+ }
  function setMode(next){
    mode=next;
    $("accountFormTitle").textContent=mode==="login"?"Entrar na minha conta":"Criar minha conta";
@@ -130,6 +153,7 @@ footer{border-top:1px solid #1e2d23;padding:28px 0;color:#839188;font-size:12px}
    $("accountSubmit").textContent=mode==="login"?"Entrar":"Criar conta";
    $("accountModeText").innerHTML=mode==="login"?'Ainda não tem conta? <button class="account-switch" type="button" id="accountModeSwitch">Criar conta</button>':'Já tem uma conta? <button class="account-switch" type="button" id="accountModeSwitch">Entrar</button>';
    $("accountForgot").hidden=mode!=="login";
+   $("accountResend").hidden=true;
    $("accountModeSwitch").addEventListener("click",()=>{setMode(mode==="login"?"signup":"login");message("");});
  }
  function showDashboard(show){
@@ -207,7 +231,7 @@ footer{border-top:1px solid #1e2d23;padding:28px 0;color:#839188;font-size:12px}
    if(button?.disabled){message("Este login ainda não está habilitado. Entre com e-mail e senha por enquanto.",true);return;}
    const {error}=await client.auth.signInWithOAuth({
      provider,
-     options:{redirectTo:location.origin+location.pathname+"#conta",scopes:provider==="github"?"read:user user:email":undefined}
+     options:{redirectTo:AUTH_RETURN_URL,scopes:provider==="github"?"read:user user:email":undefined}
    });
    if(error){
      const providerUnavailable=/provider.*not enabled|unsupported provider/i.test(error.message||"");
@@ -256,26 +280,34 @@ footer{border-top:1px solid #1e2d23;padding:28px 0;color:#839188;font-size:12px}
    try{
      if(mode==="signup"){
        const fullName=$("accountName").value.trim();
-       const {data,error}=await client.auth.signUp({email,password,options:{data:{full_name:fullName},emailRedirectTo:location.origin+location.pathname+"#conta"}});
+       const {data,error}=await client.auth.signUp({email,password,options:{data:{full_name:fullName},emailRedirectTo:AUTH_RETURN_URL}});
        if(error) throw error;
        if(data.session){message("Conta criada. Carregando seus dados...");await loadAccount();}
-       else message("Conta criada! Confirme o link enviado para seu e-mail e depois entre aqui.");
+       else {message("Conta criada. Abra o e-mail de confirmação enviado pelo J4N Fix. O link volta diretamente ao site oficial.");$("accountResend").hidden=false;}
      }else{
        const {error}=await client.auth.signInWithPassword({email,password});
        if(error) throw error;
        message("Login realizado.");await loadAccount();
      }
-   }catch(error){message(error.message||"Não foi possível concluir.",true);}
+   }catch(error){message(friendlyAuthError(error),true);}
    finally{$("accountSubmit").disabled=false;$("accountSubmit").textContent=mode==="login"?"Entrar":"Criar conta";}
+ });
+ $("accountResend").addEventListener("click",async()=>{
+   const email=$("accountEmail").value.trim().toLowerCase();
+   if(!email){message("Informe o e-mail usado no cadastro.",true);return;}
+   const button=$("accountResend");button.disabled=true;button.textContent="Enviando...";
+   const {error}=await client.auth.resend({type:"signup",email,options:{emailRedirectTo:AUTH_RETURN_URL}});
+   button.disabled=false;button.textContent="Reenviar confirmação de e-mail";
+   message(error?friendlyAuthError(error):"Solicitação de confirmação enviada. Verifique sua caixa de entrada e o spam.",Boolean(error));
  });
  $("accountForgot").addEventListener("click",async()=>{
    const email=$("accountEmail").value.trim().toLowerCase();
    if(!email){message("Informe seu e-mail primeiro.",true);return;}
-   const {error}=await client.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname+"#conta"});
-   message(error?error.message:"Se o e-mail estiver cadastrado, você receberá as instruções de recuperação.",Boolean(error));
+   const {error}=await client.auth.resetPasswordForEmail(email,{redirectTo:AUTH_RETURN_URL});
+   message(error?friendlyAuthError(error):"Se o e-mail estiver cadastrado, você receberá as instruções de recuperação.",Boolean(error));
  });
  $("accountLogout").addEventListener("click",async()=>{await client.auth.signOut();showDashboard(false);$("accountPassword").value="";message("Você saiu da conta.");});
- client.auth.onAuthStateChange((event,session)=>{if(event==="SIGNED_IN"&&session) setTimeout(loadAccount,0);if(event==="SIGNED_OUT")showDashboard(false);});
+ client.auth.onAuthStateChange((event,session)=>{if(event==="SIGNED_IN"&&session){setTimeout(()=>{location.hash="conta";loadAccount();},0);}if(event==="SIGNED_OUT")showDashboard(false);});
  let countdownInterval=null;
  function renderCountdown(target){
    const distance=target-Date.now();
