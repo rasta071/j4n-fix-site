@@ -303,6 +303,9 @@ footer{border-top:1px solid #1e2d23;padding:28px 0;color:#839188;font-size:12px}
      .sort((a,b)=>b.target-a.target)[0];
    if(!eligible){
      const latest=ultimate[0];
+     if(latest.awaitingActivation && latest.status==="active"){
+       return '<section class="countdown-tool" aria-label="Validade do Ultimate"><div class="countdown-head"><div><h3>Validade do Ultimate</h3><p>Seu prazo ainda não começou.</p></div><span class="eyebrow"><i class="dot"></i> Aguardando ativação</span></div><p class="countdown-note">Os 30 dias começam somente quando a KEY for ativada pela primeira vez no aplicativo J4N Fix.</p></section>';
+     }
      const status=latest.status==="active"?"A validade registrada para esta licença já terminou.":"Sua licença Ultimate não está ativa no momento.";
      return '<section class="countdown-tool" aria-label="Validade do Ultimate"><div class="countdown-head"><div><h3>Validade do Ultimate</h3><p>Prazo sincronizado com sua licença.</p></div></div><p class="countdown-note">'+esc(status)+'</p></section>';
    }
