@@ -44,10 +44,14 @@ footer{border-top:1px solid #1e2d23;padding:28px 0;color:#839188;font-size:12px}
     
     <div class="account-divider">ou entre com</div>
     <div class="social-login">
-      <button type="button" id="googleLogin">G  Google</button>
-      <button type="button" id="githubLogin">⌘  GitHub</button>
+      <button type="button" id="googleLogin">G&nbsp; Google</button>
+      <button type="button" id="githubLogin">⌘&nbsp; GitHub</button>
+      <button type="button" id="facebookLogin">f&nbsp; Facebook</button>
+      <button type="button" id="discordLogin">◉&nbsp; Discord</button>
     </div>
-\n    <p class="account-message" id="accountMessage" aria-live="polite"></p>
+    <p class="account-muted">O login social depende da ativação do provedor nas configurações de autenticação.</p>
+
+    <p class="account-message" id="accountMessage" aria-live="polite"></p>
     <p class="account-muted" id="accountModeText">Ainda não tem conta? <button class="account-switch" type="button" id="accountModeSwitch">Criar conta</button></p>
     <button class="account-switch" type="button" id="accountForgot" style="justify-self:start">Esqueci minha senha</button>
    </form>
@@ -69,7 +73,8 @@ footer{border-top:1px solid #1e2d23;padding:28px 0;color:#839188;font-size:12px}
    </section>
   </div>
  </div>
-</section>\n<section class="section wrap" id="planos"><div class="section-head"><h2>Escolha seu plano</h2><p>Uma licença para 1 computador. Pagamento processado com segurança pela Kiwify.</p></div>
+</section>
+<section class="section wrap" id="planos"><div class="section-head"><h2>Escolha seu plano</h2><p>Uma licença para 1 computador. Pagamento processado com segurança pela Kiwify.</p></div>
 <div class="plans">
 <article class="plan"><div class="plan-tag">Entrada</div><h3>Essential</h3><p class="desc">Para começar com os recursos essenciais do J4N Fix.</p><div class="price">R$ 29,90</div><div class="billing">Pagamento único · licença permanente</div><div class="rule"></div><ul class="features"><li>Acesso ao conjunto Essential</li><li>Licença para 1 computador</li><li>Correções compatíveis com o plano</li><li>Ativação vinculada ao dispositivo</li></ul><a class="cta" href="https://pay.kiwify.com.br/3V6DbXO" target="_blank" rel="noopener noreferrer">Adquirir Essential</a><p class="note">Confira os detalhes e condições no checkout.</p></article>
 <article class="plan featured"><div class="ribbon">MAIS RECURSOS</div><div class="plan-tag">Intermediário</div><h3>Performance</h3><p class="desc">Para quem quer ampliar o conjunto de ferramentas disponíveis.</p><div class="price">R$ 49,90</div><div class="billing">Pagamento único · licença permanente</div><div class="rule"></div><ul class="features"><li>Tudo do plano Essential</li><li>Recursos adicionais do Performance</li><li>Licença para 1 computador</li><li>Correções compatíveis com o plano</li></ul><a class="cta" href="https://pay.kiwify.com.br/LaEfc3C" target="_blank" rel="noopener noreferrer">Adquirir Performance</a><p class="note">Confira os detalhes e condições no checkout.</p></article>
@@ -151,7 +156,8 @@ footer{border-top:1px solid #1e2d23;padding:28px 0;color:#839188;font-size:12px}
      out+='</tbody></table>';
    } else out+='<p class="account-muted">Nenhum pagamento registrado.</p>';
    out+='</div>';
-   $("accountContent").innerHTML=out;\n   await loadSuggestions();
+   $("accountContent").innerHTML=out;
+   await loadSuggestions();
    $("accountContent").querySelectorAll("[data-copy-key]").forEach(btn=>btn.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(btn.dataset.copyKey);btn.textContent="Copiada!";setTimeout(()=>btn.textContent="Copiar",1400);}catch{btn.textContent="Selecione a KEY";}}));
  }
 
@@ -165,6 +171,8 @@ footer{border-top:1px solid #1e2d23;padding:28px 0;color:#839188;font-size:12px}
  }
  $("googleLogin").addEventListener("click",()=>socialLogin("google"));
  $("githubLogin").addEventListener("click",()=>socialLogin("github"));
+ $("facebookLogin").addEventListener("click",()=>socialLogin("facebook"));
+ $("discordLogin").addEventListener("click",()=>socialLogin("discord"));
 
  async function loadSuggestions(){
    const {data:{session}}=await client.auth.getSession();
@@ -193,7 +201,8 @@ footer{border-top:1px solid #1e2d23;padding:28px 0;color:#839188;font-size:12px}
    $("suggestionMessage").textContent="Sugestão enviada! Obrigado por ajudar a melhorar o J4N Fix.";
    $("suggestionForm").reset();await loadSuggestions();
  });
-\n $("accountForm").addEventListener("submit",async(event)=>{
+
+ $("accountForm").addEventListener("submit",async(event)=>{
    event.preventDefault();message("");
    const email=$("accountEmail").value.trim().toLowerCase();
    const password=$("accountPassword").value;
@@ -224,4 +233,5 @@ footer{border-top:1px solid #1e2d23;padding:28px 0;color:#839188;font-size:12px}
  setMode("login");
  loadAccount();
 })();
-</script>\n</body></html>
+</script>
+</body></html>
