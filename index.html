@@ -16,13 +16,42 @@ header{height:76px;border-bottom:1px solid #1d2b22;background:#080d0bdf;position
 .faq{max-width:800px;margin:auto;display:grid;gap:10px}.faq details{border:1px solid #26372d;background:#0d1410;border-radius:12px;padding:18px 20px}.faq summary{font-weight:750;cursor:pointer}.faq p{color:var(--muted);line-height:1.65;margin:12px 0 0}
 footer{border-top:1px solid #1e2d23;padding:28px 0;color:#839188;font-size:12px}.foot{display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap}.foot strong{color:#dce8df}
 @media(max-width:850px){.plans{grid-template-columns:1fr;max-width:520px;margin:auto}.plan{min-height:auto}.navlinks{display:none}.hero{padding:70px 0 45px}.trust{grid-template-columns:1fr}.section{padding:42px 0 62px}}
+
+.account-section{padding:20px 0 76px}.account-shell{max-width:900px;margin:auto;border:1px solid #294032;background:linear-gradient(145deg,#101a14,#0b110e);border-radius:20px;padding:28px;display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start}.account-copy h2{font-size:30px;letter-spacing:-.04em;margin:0 0 12px}.account-copy p{color:var(--muted);line-height:1.7}.account-copy ul{padding-left:18px;color:#d4e0d8;line-height:2;font-size:14px}.account-form{display:grid;gap:12px}.account-form label{display:grid;gap:7px;color:#c8d5cd;font-size:13px;font-weight:700}.account-form input{width:100%;background:#080e0b;border:1px solid #314238;border-radius:9px;padding:13px;color:#f4faf6;font:inherit;outline:none}.account-form input:focus{border-color:var(--green)}.account-form button,.account-action{border:0;cursor:pointer}.account-switch{background:transparent;color:#9aefb9;text-decoration:underline;font:inherit;cursor:pointer}.account-message{font-size:13px;line-height:1.5;color:#b6c6bc;min-height:18px}.account-message.error{color:#ff9b9b}.account-dashboard{grid-column:1/-1}.account-top{display:flex;justify-content:space-between;gap:15px;align-items:center;flex-wrap:wrap;border-bottom:1px solid #26372d;padding-bottom:18px;margin-bottom:18px}.account-top h3{margin:0 0 5px;font-size:23px}.account-top p{margin:0;color:var(--muted);font-size:13px}.account-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.account-license,.account-payment{border:1px solid #26372d;background:#0b120e;border-radius:13px;padding:17px}.account-license h4{font-size:18px;margin:0 0 8px}.account-meta{color:var(--muted);font-size:13px;line-height:1.7}.account-key{display:flex;gap:8px;align-items:center;margin-top:14px}.account-key code{background:#050907;border:1px solid #304438;border-radius:7px;padding:10px 8px;overflow-wrap:anywhere;flex:1;color:#a9f4c3;font-size:12px}.account-key button{background:#203a2a;color:#d8fbe4;border:1px solid #356849;border-radius:7px;padding:9px 10px;cursor:pointer}.account-history{margin-top:22px}.account-history h4{margin:0 0 12px}.account-history table{width:100%;border-collapse:collapse;font-size:13px}.account-history th,.account-history td{text-align:left;padding:10px;border-bottom:1px solid #26372d}.account-history th{color:#a9b8ae}.account-muted{color:var(--muted);font-size:13px;line-height:1.6}.account-logout{background:transparent;border:1px solid #405348;color:#dce8df;border-radius:8px;padding:9px 13px;cursor:pointer}.account-empty{border:1px dashed #3a5143;padding:18px;border-radius:12px;color:var(--muted);line-height:1.6}
+@media(max-width:750px){.account-shell{grid-template-columns:1fr;padding:20px}.account-grid{grid-template-columns:1fr}.account-history{overflow-x:auto}.account-history table{min-width:500px}}
 </style>
 </head>
 <body>
-<header><div class="wrap nav"><a class="brand" href="#">J4N <span>FIX</span></a><nav class="navlinks"><a href="#planos">Planos</a><a href="#sobre">Sobre</a><a href="#duvidas">Dúvidas</a></nav><a class="navbtn" href="#planos">Ver planos</a></div></header>
+<header><div class="wrap nav"><a class="brand" href="#">J4N <span>FIX</span></a><nav class="navlinks"><a href="#planos">Planos</a><a href="#sobre">Sobre</a><a href="#duvidas">Dúvidas</a></nav><a class="navbtn" href="#conta">Minha conta</a></div></header>
 <main>
 <section class="hero wrap" id="sobre"><div class="eyebrow"><i class="dot"></i> Ferramentas para Windows</div><h1>Mais controle.<br><span>Mais possibilidades.</span></h1><p class="lead">Conheça o J4N Fix: uma interface para reunir ferramentas de otimização, personalização e ajustes do seu computador. Escolha o plano que combina com você.</p><div class="hero-actions"><a class="cta" href="#planos">Escolher meu plano</a><a class="secondary" href="#duvidas">Tirar dúvidas</a></div></section>
-<section class="section wrap" id="planos"><div class="section-head"><h2>Escolha seu plano</h2><p>Uma licença para 1 computador. Pagamento processado com segurança pela Kiwify.</p></div>
+
+<section class="account-section wrap" id="conta">
+ <div class="account-shell">
+  <div class="account-copy" id="accountIntro">
+   <div class="eyebrow"><i class="dot"></i> Área do cliente</div>
+   <h2>Sua licença em um só lugar.</h2>
+   <p>Entre com o mesmo e-mail usado na compra pela Kiwify para consultar seu plano, sua KEY, a data de liberação e o histórico de pagamentos.</p>
+   <ul><li>Plano e situação do acesso</li><li>KEY individual com botão para copiar</li><li>Histórico de compras e pagamentos</li><li>Dispositivo vinculado à licença</li></ul>
+  </div>
+  <div id="accountAuth">
+   <form class="account-form" id="accountForm">
+    <h3 id="accountFormTitle" style="margin:0 0 5px;font-size:22px">Entrar na minha conta</h3>
+    <label id="accountNameWrap" hidden>Nome completo<input id="accountName" type="text" autocomplete="name" maxlength="100" placeholder="Seu nome"></label>
+    <label>E-mail<input id="accountEmail" type="email" autocomplete="email" required placeholder="voce@email.com"></label>
+    <label>Senha<input id="accountPassword" type="password" autocomplete="current-password" minlength="8" required placeholder="Mínimo de 8 caracteres"></label>
+    <button class="cta" id="accountSubmit" type="submit">Entrar</button>
+    <p class="account-message" id="accountMessage" aria-live="polite"></p>
+    <p class="account-muted" id="accountModeText">Ainda não tem conta? <button class="account-switch" type="button" id="accountModeSwitch">Criar conta</button></p>
+    <button class="account-switch" type="button" id="accountForgot" style="justify-self:start">Esqueci minha senha</button>
+   </form>
+  </div>
+  <div class="account-dashboard" id="accountDashboard" hidden>
+   <div class="account-top"><div><h3>Minha conta</h3><p id="accountEmailDisplay"></p></div><button class="account-logout" id="accountLogout" type="button">Sair da conta</button></div>
+   <div id="accountContent"><p class="account-muted">Carregando suas informações...</p></div>
+  </div>
+ </div>
+</section>\n<section class="section wrap" id="planos"><div class="section-head"><h2>Escolha seu plano</h2><p>Uma licença para 1 computador. Pagamento processado com segurança pela Kiwify.</p></div>
 <div class="plans">
 <article class="plan"><div class="plan-tag">Entrada</div><h3>Essential</h3><p class="desc">Para começar com os recursos essenciais do J4N Fix.</p><div class="price">R$ 29,90</div><div class="billing">Pagamento único · licença permanente</div><div class="rule"></div><ul class="features"><li>Acesso ao conjunto Essential</li><li>Licença para 1 computador</li><li>Correções compatíveis com o plano</li><li>Ativação vinculada ao dispositivo</li></ul><a class="cta" href="https://pay.kiwify.com.br/3V6DbXO" target="_blank" rel="noopener noreferrer">Adquirir Essential</a><p class="note">Confira os detalhes e condições no checkout.</p></article>
 <article class="plan featured"><div class="ribbon">MAIS RECURSOS</div><div class="plan-tag">Intermediário</div><h3>Performance</h3><p class="desc">Para quem quer ampliar o conjunto de ferramentas disponíveis.</p><div class="price">R$ 49,90</div><div class="billing">Pagamento único · licença permanente</div><div class="rule"></div><ul class="features"><li>Tudo do plano Essential</li><li>Recursos adicionais do Performance</li><li>Licença para 1 computador</li><li>Correções compatíveis com o plano</li></ul><a class="cta" href="https://pay.kiwify.com.br/LaEfc3C" target="_blank" rel="noopener noreferrer">Adquirir Performance</a><p class="note">Confira os detalhes e condições no checkout.</p></article>
@@ -39,4 +68,103 @@ footer{border-top:1px solid #1e2d23;padding:28px 0;color:#839188;font-size:12px}
 </div></section>
 </main>
 <footer><div class="wrap foot"><div><strong>J4N FIX</strong> · Ferramentas para Windows</div><div>© 2026 J4N Fix. Consulte os termos e condições no checkout.</div></div></footer>
-</body></html>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
+<script>
+(() => {
+ const SUPABASE_URL = "https://nkgwturbjulxorbxuzza.supabase.co";
+ const SUPABASE_KEY = "sb_publishable_jch4DPHzwgfqfERTSdaUzg_K4cgcDG0";
+ const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+   auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+ });
+ const $ = (id) => document.getElementById(id);
+ let mode = "login";
+ const fmtDate = (value) => value ? new Date(value).toLocaleDateString("pt-BR") : "—";
+ const fmtMoney = (value,currency="BRL") => value == null ? "—" : new Intl.NumberFormat("pt-BR",{style:"currency",currency}).format(value);
+ const esc = (value) => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ function message(text,error=false){ $("accountMessage").textContent=text||""; $("accountMessage").classList.toggle("error",error); }
+ function setMode(next){
+   mode=next;
+   $("accountFormTitle").textContent=mode==="login"?"Entrar na minha conta":"Criar minha conta";
+   $("accountNameWrap").hidden=mode==="login";
+   $("accountPassword").autocomplete=mode==="login"?"current-password":"new-password";
+   $("accountSubmit").textContent=mode==="login"?"Entrar":"Criar conta";
+   $("accountModeText").innerHTML=mode==="login"?'Ainda não tem conta? <button class="account-switch" type="button" id="accountModeSwitch">Criar conta</button>':'Já tem uma conta? <button class="account-switch" type="button" id="accountModeSwitch">Entrar</button>';
+   $("accountForgot").hidden=mode!=="login";
+   $("accountModeSwitch").addEventListener("click",()=>{setMode(mode==="login"?"signup":"login");message("");});
+ }
+ function showDashboard(show){
+   $("accountAuth").hidden=show;
+   $("accountIntro").hidden=show;
+   $("accountDashboard").hidden=!show;
+ }
+ function statusText(status){
+   return ({active:"Ativa",pending:"Aguardando pagamento",past_due:"Pagamento em atraso",canceled:"Cancelada",refunded:"Reembolsada",suspended:"Suspensa",revoked:"Revogada",expired:"Expirada",paid:"Pago",failed:"Falhou",chargeback:"Chargeback"})[status]||status||"—";
+ }
+ async function loadAccount(){
+   const {data:{session}}=await client.auth.getSession();
+   if(!session){showDashboard(false);return;}
+   showDashboard(true);
+   $("accountEmailDisplay").textContent=session.user.email||"";
+   $("accountContent").innerHTML='<p class="account-muted">Carregando suas compras e licenças...</p>';
+   const {data,error}=await client.functions.invoke("customer-portal",{method:"GET"});
+   if(error){$("accountContent").innerHTML='<div class="account-empty">'+esc(error.message||"Não foi possível carregar sua conta.")+'</div>';return;}
+   if(data?.error){$("accountContent").innerHTML='<div class="account-empty">'+esc(data.error)+'</div>';return;}
+   const licenses=data.licenses||[];
+   const payments=data.payments||[];
+   let out="";
+   if(!data.hasPurchases){
+     out='<div class="account-empty">'+esc(data.message||"Nenhuma compra aprovada encontrada para este e-mail.")+'<br><br>Se comprou com outro e-mail, saia e crie/entre com o e-mail correto do checkout.</div>';
+   } else {
+     out+='<div class="account-grid">';
+     for(const item of licenses){
+       const expiry=item.permanent?"Permanente":("Válida até "+fmtDate(item.expiresAt));
+       const key=item.licenseKey?'<div class="account-key"><code>'+esc(item.licenseKey)+'</code><button type="button" data-copy-key="'+esc(item.licenseKey)+'">Copiar</button></div>':'<p class="account-muted">Sua KEY anterior foi enviada por e-mail. Para novas compras, ela também ficará disponível aqui.</p>';
+       const device=item.device?'<p class="account-meta">Dispositivo: '+esc(item.device.name||"Computador ativado")+' · ativado em '+fmtDate(item.device.activatedAt)+'</p>':'<p class="account-meta">Nenhum dispositivo vinculado.</p>';
+       out+='<article class="account-license"><h4>J4N Fix '+esc(item.planName)+'</h4><p class="account-meta">Acesso: <strong>'+esc(statusText(item.status))+'</strong><br>Validade: '+esc(expiry)+'<br>Compra/liberação: '+fmtDate(item.purchasedAt)+'<br>Limite: '+esc(item.maxDevices||1)+' computador</p>'+device+key+'</article>';
+     }
+     out+='</div>';
+     if(!licenses.length) out+='<div class="account-empty">Encontramos seu cadastro, mas ainda não há uma KEY vinculada.</div>';
+   }
+   out+='<div class="account-history"><h4>Histórico de pagamentos</h4>';
+   if(payments.length){
+     out+='<table><thead><tr><th>Plano</th><th>Valor</th><th>Status</th><th>Data</th></tr></thead><tbody>';
+     for(const p of payments) out+='<tr><td>'+esc(p.planName)+'</td><td>'+fmtMoney(p.amount,p.currency)+'</td><td>'+esc(statusText(p.status))+'</td><td>'+fmtDate(p.paidAt||p.createdAt)+'</td></tr>';
+     out+='</tbody></table>';
+   } else out+='<p class="account-muted">Nenhum pagamento registrado.</p>';
+   out+='</div>';
+   $("accountContent").innerHTML=out;
+   $("accountContent").querySelectorAll("[data-copy-key]").forEach(btn=>btn.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(btn.dataset.copyKey);btn.textContent="Copiada!";setTimeout(()=>btn.textContent="Copiar",1400);}catch{btn.textContent="Selecione a KEY";}}));
+ }
+ $("accountForm").addEventListener("submit",async(event)=>{
+   event.preventDefault();message("");
+   const email=$("accountEmail").value.trim().toLowerCase();
+   const password=$("accountPassword").value;
+   $("accountSubmit").disabled=true;$("accountSubmit").textContent="Aguarde...";
+   try{
+     if(mode==="signup"){
+       const fullName=$("accountName").value.trim();
+       const {data,error}=await client.auth.signUp({email,password,options:{data:{full_name:fullName},emailRedirectTo:location.origin+location.pathname+"#conta"}});
+       if(error) throw error;
+       if(data.session){message("Conta criada. Carregando seus dados...");await loadAccount();}
+       else message("Conta criada! Confirme o link enviado para seu e-mail e depois entre aqui.");
+     }else{
+       const {error}=await client.auth.signInWithPassword({email,password});
+       if(error) throw error;
+       message("Login realizado.");await loadAccount();
+     }
+   }catch(error){message(error.message||"Não foi possível concluir.",true);}
+   finally{$("accountSubmit").disabled=false;$("accountSubmit").textContent=mode==="login"?"Entrar":"Criar conta";}
+ });
+ $("accountForgot").addEventListener("click",async()=>{
+   const email=$("accountEmail").value.trim().toLowerCase();
+   if(!email){message("Informe seu e-mail primeiro.",true);return;}
+   const {error}=await client.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname+"#conta"});
+   message(error?error.message:"Se o e-mail estiver cadastrado, você receberá as instruções de recuperação.",Boolean(error));
+ });
+ $("accountLogout").addEventListener("click",async()=>{await client.auth.signOut();showDashboard(false);$("accountPassword").value="";message("Você saiu da conta.");});
+ client.auth.onAuthStateChange((event,session)=>{if(event==="SIGNED_IN"&&session) setTimeout(loadAccount,0);if(event==="SIGNED_OUT")showDashboard(false);});
+ setMode("login");
+ loadAccount();
+})();
+</script>\n</body></html>
