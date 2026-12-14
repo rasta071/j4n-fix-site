@@ -6,7 +6,7 @@
 <meta name="description" content="Conheça os planos J4N Fix para Windows. Escolha a licença ideal para seu computador.">
 <title>J4N Fix — Seu PC, do seu jeito</title>
 <style>
-:root{color-scheme:dark;--bg:#070b09;--panel:#101713;--line:#25362c;--green:#39e681;--muted:#a7b5ac;--white:#f4faf6}
+:root{color-scheme:dark;--bg:#070b09;--panel:#101713;--line:#25362c;--green:#39e681;--muted:#a7b5ac;--white:#f4faf6;--text:#f4faf6}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#153321 0,transparent 45%),var(--bg);color:var(--white);font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}a{color:inherit;text-decoration:none}.wrap{width:min(1120px,calc(100% - 40px));margin:auto}
 header{height:76px;border-bottom:1px solid #1d2b22;background:#080d0bdf;position:sticky;top:0;z-index:5;backdrop-filter:blur(16px)}.nav{height:100%;display:flex;align-items:center;justify-content:space-between}.brand{font-weight:900;letter-spacing:-1px;font-size:22px}.brand span{color:var(--green)}.navlinks{display:flex;gap:28px;color:#c0ccc4;font-size:14px}.navlinks a:hover{color:var(--green)}.navbtn,.cta{background:var(--green);color:#06120a;font-weight:800;border-radius:10px;padding:12px 18px;display:inline-flex;align-items:center;justify-content:center;transition:.2s}.navbtn:hover,.cta:hover{transform:translateY(-2px);box-shadow:0 8px 30px #39e68133}
 .hero{text-align:center;padding:92px 0 68px}.eyebrow{display:inline-flex;gap:8px;align-items:center;border:1px solid #2d6042;background:#102319;color:#a8f4c5;border-radius:99px;padding:8px 13px;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}.dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 12px var(--green)}h1{font-size:clamp(42px,7vw,76px);line-height:1.02;letter-spacing:-.055em;margin:24px auto 18px;max-width:850px}h1 span{color:var(--green)}.lead{color:var(--muted);font-size:18px;line-height:1.7;max-width:680px;margin:0 auto 28px}.hero-actions{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}.secondary{border:1px solid #314238;border-radius:10px;padding:12px 18px;color:#d9e5dd;font-weight:700}.secondary:hover{border-color:var(--green)}
@@ -43,6 +43,98 @@ footer{border-top:1px solid #1e2d23;padding:28px 0;color:#839188;font-size:12px}
 .account-before-buy{margin:14px 0 0;padding:13px 15px;border:1px solid var(--line);border-radius:13px;color:var(--muted);font-size:12px;line-height:1.55}
 .account-before-buy strong{color:var(--text)}
 @media(max-width:650px){.profile-facts{grid-template-columns:1fr}.account-settings-grid{grid-template-columns:1fr}.account-profile{padding:15px}}
+
+/* Responsividade complementar: celular, tablet e desktop */
+html{scroll-padding-top:88px}
+body{min-width:320px;overflow-x:hidden}
+button,a,input,select,textarea{-webkit-tap-highlight-color:transparent}
+button,a{touch-action:manipulation}
+:focus-visible{outline:2px solid var(--green);outline-offset:3px}
+.account-form input,.account-settings-form input,.suggestion-form input,.suggestion-form select,.suggestion-form textarea,.countdown-form input{min-width:0}
+.account-history{max-width:100%}
+.account-history table{white-space:nowrap}
+.account-key{min-width:0}
+.account-key code{min-width:0}
+@media(max-width:850px){
+  header{height:auto;min-height:68px}
+  .nav{min-height:68px;height:auto;flex-wrap:wrap;gap:0 12px;padding-top:10px;padding-bottom:9px}
+  .brand{font-size:21px}
+  .navbtn{padding:10px 13px;min-height:42px;font-size:13px}
+  .navlinks{display:flex;order:3;width:100%;gap:22px;overflow-x:auto;overscroll-behavior-x:contain;white-space:nowrap;padding:9px 2px 3px;scrollbar-width:none}
+  .navlinks::-webkit-scrollbar{display:none}
+  .navlinks a{padding:5px 0;flex:0 0 auto}
+  .hero{padding-top:58px}
+  .plans{grid-template-columns:1fr;max-width:560px}
+  .trust{grid-template-columns:1fr}
+}
+@media(max-width:600px){
+  .wrap{width:min(100% - 28px,1120px)}
+  html{scroll-padding-top:112px}
+  .hero{padding:48px 0 36px}
+  .eyebrow{font-size:10px;padding:7px 10px;letter-spacing:.06em}
+  h1{font-size:clamp(36px,11vw,52px);line-height:1.04;margin:19px auto 14px}
+  .lead{font-size:15px;line-height:1.6;margin-bottom:22px}
+  .hero-actions{display:grid;grid-template-columns:1fr;gap:10px}
+  .hero-actions a{width:100%;min-height:46px}
+  .section{padding:36px 0 48px}
+  .section-head{margin-bottom:27px}
+  .section-head h2{font-size:29px}
+  .section-head p{font-size:14px;line-height:1.55}
+  .plan{padding:23px 19px;border-radius:15px}
+  .plan h3{font-size:24px}
+  .price{font-size:34px}
+  .features{font-size:13px;gap:10px}
+  .trust div{padding:15px}
+  .account-section{padding:12px 0 48px}
+  .account-shell{padding:17px;gap:20px;border-radius:16px}
+  .account-copy h2{font-size:26px}
+  .account-copy p{font-size:14px}
+  .account-copy ul{font-size:13px;line-height:1.8}
+  .account-form{gap:11px}
+  .account-form input,.account-settings-form input,.suggestion-form input,.suggestion-form select,.suggestion-form textarea{font-size:16px;min-height:46px}
+  .account-form button,.account-settings-form button,.suggestion-form button,.social-login button,.account-logout{min-height:44px}
+  .social-login{grid-template-columns:1fr 1fr}
+  .account-top{align-items:flex-start}
+  .account-top h3{font-size:21px}
+  .account-grid{grid-template-columns:minmax(0,1fr)}
+  .account-license,.account-payment{padding:14px}
+  .account-key{align-items:stretch;flex-wrap:wrap}
+  .account-key code{flex-basis:100%;font-size:11px}
+  .account-key button{min-height:42px}
+  .account-history{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .account-history table{min-width:540px;font-size:12px}
+  .account-history th,.account-history td{padding:9px 8px}
+  .suggestion-panel{padding:15px}
+  .countdown-tool{padding:16px;border-radius:14px}
+  .countdown-head{align-items:flex-start}
+  .countdown-head h3{font-size:18px}
+  .countdown-form{grid-template-columns:1fr}
+  .countdown-form button{grid-column:auto;min-height:44px}
+  .countdown-numbers{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .countdown-number{padding:12px 5px}
+  .countdown-number strong{font-size:27px}
+  .profile-facts{grid-template-columns:1fr}
+  .account-settings-grid{grid-template-columns:1fr}
+  .account-profile{padding:14px}
+  .account-profile-head{align-items:flex-start}
+  .account-profile-head .secondary{min-height:40px;padding:10px 12px}
+  footer{padding:23px 0}
+  .foot{flex-direction:column;gap:10px}
+}
+@media(max-width:360px){
+  .wrap{width:calc(100% - 22px)}
+  .brand{font-size:19px}
+  .navbtn{font-size:12px;padding:9px 10px}
+  .navlinks{gap:17px;font-size:13px}
+  .account-shell{padding:13px}
+  .plan{padding:20px 15px}
+  .social-login{grid-template-columns:1fr}
+  .countdown-number strong{font-size:24px}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+
 </style>
 </head>
 <body>
