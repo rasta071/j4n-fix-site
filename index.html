@@ -219,7 +219,6 @@ footer{border-top:1px solid #1e2d23;padding:28px 0;color:#839188;font-size:12px}
  $("githubLogin").addEventListener("click",()=>socialLogin("github"));
  $("facebookLogin").addEventListener("click",()=>socialLogin("facebook"));
  $("discordLogin").addEventListener("click",()=>socialLogin("discord"));
- loadOAuthProviders();
 
  async function loadSuggestions(){
    const {data:{session}}=await client.auth.getSession();
