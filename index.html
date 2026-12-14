@@ -109,6 +109,22 @@ footer{border-top:1px solid #1e2d23;padding:28px 0;color:#839188;font-size:12px}
  const fmtMoney = (value,currency="BRL") => value == null ? "—" : new Intl.NumberFormat("pt-BR",{style:"currency",currency}).format(value);
  const esc = (value) => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  function message(text,error=false){ $("accountMessage").textContent=text||""; $("accountMessage").classList.toggle("error",error); }
+ async function checkPasswordAgainstBreaches(password){
+   const bytes=new TextEncoder().encode(password);
+   const digest=await crypto.subtle.digest("SHA-1",bytes);
+   const hash=Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,"0")).join("").toUpperCase();
+   const prefix=hash.slice(0,5);
+   const suffix=hash.slice(5);
+   let response;
+   try{
+     response=await fetch("https://api.pwnedpasswords.com/range/"+prefix,{headers:{"Add-Padding":"true"},cache:"no-store"});
+   }catch(_){
+     const error=new Error("HIBP_UNAVAILABLE");throw error;
+   }
+   if(!response.ok) throw new Error("HIBP_UNAVAILABLE");
+   const matches=(await response.text()).split(/\\r?\\n/);
+   return matches.some(line=>line.split(":")[0].trim().toUpperCase()===suffix);
+ }
  function friendlyAuthError(error){
    const code=String(error?.code||error?.error_code||"").toLowerCase();
    const detail=String(error?.message||error||"");
@@ -265,6 +281,10 @@ footer{border-top:1px solid #1e2d23;padding:28px 0;color:#839188;font-size:12px}
    $("accountSubmit").disabled=true;$("accountSubmit").textContent="Aguarde...";
    try{
      if(mode==="signup"){
+       if(password.length<8) throw new Error("PASSWORD_TOO_SHORT");
+       message("Verificando a segurança da senha...");
+       const compromised=await checkPasswordAgainstBreaches(password);
+       if(compromised) throw new Error("PASSWORD_COMPROMISED");
        const fullName=$("accountName").value.trim();
        const {data,error}=await client.auth.signUp({email,password,options:{data:{full_name:fullName},emailRedirectTo:AUTH_RETURN_URL}});
        if(error) throw error;
@@ -275,7 +295,13 @@ footer{border-top:1px solid #1e2d23;padding:28px 0;color:#839188;font-size:12px}
        if(error) throw error;
        message("Login realizado.");await loadAccount();
      }
-   }catch(error){message(friendlyAuthError(error),true);}
+   }catch(error){
+     const code=String(error?.message||"");
+     if(code==="PASSWORD_COMPROMISED") message("Essa senha já apareceu em vazamentos conhecidos. Escolha uma senha diferente.",true);
+     else if(code==="PASSWORD_TOO_SHORT") message("A senha precisa ter pelo menos 8 caracteres.",true);
+     else if(code==="HIBP_UNAVAILABLE") message("Não foi possível verificar se a senha é segura agora. Tente novamente em instantes.",true);
+     else message(friendlyAuthError(error),true);
+   }
    finally{$("accountSubmit").disabled=false;$("accountSubmit").textContent=mode==="login"?"Entrar":"Criar conta";}
  });
  $("accountResend").addEventListener("click",async()=>{
