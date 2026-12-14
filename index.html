@@ -84,7 +84,7 @@ footer{border-top:1px solid #1e2d23;padding:28px 0;color:#839188;font-size:12px}
   <div class="account-dashboard" id="accountDashboard" hidden>
    <div class="account-top"><div><h3>Minha conta</h3><p id="accountEmailDisplay"></p></div><button class="account-logout" id="accountLogout" type="button">Sair da conta</button></div>
    <section class="account-profile" aria-label="Perfil e configurações da conta">
-    <div class="account-profile-head"><div><h4>Perfil da conta</h4><p>Seus dados de acesso e segurança.</p></div><span class="eyebrow"><i class="dot"></i> Conta J4N Fix</span></div>
+    <div class="account-profile-head"><div><h4>Perfil da conta</h4><p>Seus dados de acesso e segurança.</p></div><a class="secondary" href="#planos">Ver planos</a></div>
     <div class="profile-facts"><div class="profile-fact"><span>Nome</span><strong id="profileNameDisplay">—</strong></div><div class="profile-fact"><span>E-mail de acesso</span><strong id="profileEmailDisplay">—</strong></div><div class="profile-fact"><span>Cadastro</span><strong id="profileCreatedDisplay">—</strong></div></div>
     <details class="account-settings"><summary>Configurações da conta</summary>
      <div class="account-settings-grid">
@@ -216,7 +216,7 @@ footer{border-top:1px solid #1e2d23;padding:28px 0;color:#839188;font-size:12px}
    const payments=data.payments||[];
    let out=ultimateCountdownMarkup(licenses);
    if(!data.hasPurchases){
-     out=ultimateCountdownMarkup(licenses)+'<div class="account-empty">'+esc(data.message||"Nenhuma compra aprovada encontrada para este e-mail.")+'<br><br>Se comprou com outro e-mail, saia e crie/entre com o e-mail correto do checkout.</div>';
+     out=ultimateCountdownMarkup(licenses)+'<div class="account-empty">'+esc(data.message||"Nenhuma compra aprovada encontrada para este e-mail.")+'<br><br>Quando comprar pela Kiwify, use este mesmo e-mail para vincular a compra à sua conta.<br><br><a class="cta" href="#planos">Escolher meu plano</a></div>';
    } else {
      out+='<div class="account-grid">';
      for(const item of licenses){
