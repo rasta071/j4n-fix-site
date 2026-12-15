@@ -21,6 +21,9 @@ footer{border-top:1px solid #1e2d23;padding:28px 0;color:#839188;font-size:12px}
 @media(max-width:750px){.account-shell{grid-template-columns:1fr;padding:20px}.account-grid{grid-template-columns:1fr}.account-history{overflow-x:auto}.account-history table{min-width:500px}}
 .social-login button:disabled{opacity:.42;cursor:not-allowed;border-color:#26372d}.social-login button:disabled:hover{border-color:#26372d}.social-status{font-size:12px;color:#9aa99f;line-height:1.5;margin:0}.countdown-tool{max-width:820px;margin:0 auto 30px;border:1px solid #294032;border-radius:17px;padding:22px;background:linear-gradient(145deg,#101b14,#0b120e);display:grid;gap:15px}.countdown-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.countdown-head h3{font-size:20px;margin:0}.countdown-head p{font-size:13px;color:var(--muted);margin:5px 0 0}.countdown-form{display:grid;grid-template-columns:1fr 1fr auto;gap:10px;align-items:end}.countdown-form label{display:grid;gap:7px;color:#c8d5cd;font-size:12px;font-weight:700}.countdown-form input{width:100%;background:#080e0b;border:1px solid #314238;border-radius:9px;padding:12px;color:#f4faf6;font:inherit;min-height:43px}.countdown-form button{border:0;cursor:pointer}.countdown-numbers{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}.countdown-number{background:#080e0b;border:1px solid #25372c;border-radius:11px;text-align:center;padding:13px 7px}.countdown-number strong{display:block;font-size:clamp(22px,4vw,32px);letter-spacing:-.04em;color:var(--green);font-variant-numeric:tabular-nums}.countdown-number span{display:block;font-size:10px;color:#9aa99f;text-transform:uppercase;letter-spacing:.08em;margin-top:3px}.countdown-note{font-size:11px;color:#87968d;line-height:1.5;margin:0}@media(max-width:650px){.countdown-form{grid-template-columns:1fr 1fr}.countdown-form button{grid-column:1/-1}.countdown-numbers{gap:6px}.countdown-number{padding:11px 4px}}
 
+/* Garante que painéis marcados como hidden nunca apareçam por regras de display */
+[hidden]{display:none!important}
+
 /* Perfil e configurações da conta */
 .account-profile{margin:0 0 18px;padding:20px;border:1px solid var(--line);border-radius:18px;background:rgba(255,255,255,.025)}
 .account-profile-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:14px}
@@ -147,7 +150,7 @@ button,a{touch-action:manipulation}
   <div class="account-copy" id="accountIntro">
    <div class="eyebrow"><i class="dot"></i> Área do cliente</div>
    <h2>Sua licença em um só lugar.</h2>
-   <p>Crie sua conta gratuitamente antes de comprar ou entre para consultar seu plano, sua KEY, o histórico de pagamentos e, após a confirmação da compra, baixar o instalador do J4N Fix (.exe).</p><div class="account-before-buy"><strong>Vai comprar pela primeira vez?</strong> Crie sua conta com o e-mail que pretende usar no checkout da Kiwify. Depois de confirmar o cadastro, volte aos planos e compre com esse mesmo e-mail para facilitar a vinculação automática.</div>
+   <p>Crie sua conta gratuitamente antes ou depois da compra. Se você já comprou, cadastre-se usando o mesmo e-mail informado no checkout da Kiwify para localizar sua licença.</p><div class="account-before-buy"><strong>Já comprou ou ainda vai comprar?</strong> Você pode criar sua conta a qualquer momento. Use o mesmo e-mail informado no checkout da Kiwify para que sua compra seja vinculada automaticamente depois da confirmação do pagamento.</div>
    <ul><li>Plano e situação do acesso</li><li>KEY individual com botão para copiar</li><li>Histórico de compras e pagamentos</li><li>Dispositivo vinculado à licença</li></ul>
   </div>
   <div id="accountAuth">
@@ -284,9 +287,10 @@ button,a{touch-action:manipulation}
    $("accountModeSwitch").addEventListener("click",()=>{setMode(mode==="login"?"signup":"login");message("");});
  }
  function showDashboard(show){
-   $("accountAuth").hidden=show;
-   $("accountIntro").hidden=show;
-   $("accountDashboard").hidden=!show;
+   const auth=$("accountAuth"),intro=$("accountIntro"),dashboard=$("accountDashboard");
+   auth.hidden=show;auth.setAttribute("aria-hidden",String(show));
+   intro.hidden=show;intro.setAttribute("aria-hidden",String(show));
+   dashboard.hidden=!show;dashboard.setAttribute("aria-hidden",String(!show));
  }
  function statusText(status){
    return ({active:"Ativa",pending:"Aguardando pagamento",past_due:"Pagamento em atraso",canceled:"Cancelada",refunded:"Reembolsada",suspended:"Suspensa",revoked:"Revogada",expired:"Expirada",paid:"Pago",failed:"Falhou",chargeback:"Chargeback"})[status]||status||"—";
@@ -470,8 +474,12 @@ button,a{touch-action:manipulation}
        const fullName=$("accountName").value.trim();
        const {data,error}=await client.auth.signUp({email,password,options:{data:{full_name:fullName},emailRedirectTo:ACCOUNT_RETURN_URL}});
        if(error) throw error;
-       if(data.session){message("Conta criada. Carregando seus dados...");await loadAccount();}
-       else {message("Conta criada. Abra o e-mail de confirmação enviado pelo J4N Fix. O link volta diretamente ao site oficial.");$("accountResend").hidden=false;}
+       if(Array.isArray(data.user?.identities)&&data.user.identities.length===0){
+         setMode("login");
+         $("accountEmail").value=email;
+         message("Este e-mail já possui uma conta. Entre com sua senha ou use 'Esqueci minha senha' para recuperar o acesso.",true);
+       }else if(data.session){message("Conta criada. Carregando seus dados...");await loadAccount();}
+       else {message("Cadastro iniciado. Confirme o e-mail enviado pelo J4N Fix. Depois da confirmação, sua conta será aberta automaticamente. Se você já comprou, use o mesmo e-mail do checkout da Kiwify.");$("accountResend").hidden=false;}
      }else{
        const {error}=await client.auth.signInWithPassword({email,password});
        if(error) throw error;
