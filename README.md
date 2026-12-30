@@ -1,10 +1,14 @@
 # J4N Fix — Site institucional
 
-Página estática responsiva do J4N Fix, com tema escuro, detalhes verdes, apresentação dos planos e links de checkout da Kiwify.
+Página estática responsiva do J4N Fix, com tema escuro, apresentação dos planos, etapas de compra, Área do Cliente, perguntas frequentes e links de checkout da Kiwify.
 
 ## Publicação
 
 O site é servido diretamente pelo GitHub Pages a partir da branch `main`. O workflow `.github/workflows/deploy-pages.yml` publica o conteúdo da raiz sempre que há um novo commit.
+
+## Formas de pagamento
+
+Os checkouts dos quatro produtos estão configurados para cartão de crédito e Pix. Boleto, Apple Pay e outras formas não estão habilitados.
 
 ## Planos e checkouts
 
