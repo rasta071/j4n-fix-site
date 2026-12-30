@@ -232,10 +232,25 @@ footer{border-top-color:#22354c}
  .plan-art{height:125px}
 }
 
+
+/* Central de ajuda e primeiros passos */
+.help-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;max-width:1080px;margin:0 auto}
+.help-card{border:1px solid #293d56;background:linear-gradient(145deg,#111d2d,#0a111d);border-radius:15px;padding:21px;min-width:0}
+.help-icon{display:grid;place-items:center;width:38px;height:38px;border:1px solid #315b7e;border-radius:11px;background:#102b45;color:#75c7ff;font-size:18px;font-weight:900;margin-bottom:14px}
+.help-card h3{font-size:17px;margin:0 0 8px;color:var(--white)}
+.help-card p,.help-card li{font-size:13px;line-height:1.65;color:var(--muted)}
+.help-card p{margin:0}
+.help-card ol{padding-left:19px;margin:10px 0 0}
+.help-callout{max-width:1080px;margin:16px auto 0;padding:18px 20px;border:1px solid #315273;border-radius:13px;background:#0c1a2a;display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap}
+.help-callout p{margin:0;color:#b8cbe0;font-size:13px;line-height:1.6;flex:1;min-width:220px}
+.help-callout a{white-space:nowrap}
+@media(max-width:850px){.help-grid{grid-template-columns:1fr;max-width:560px}.help-callout{max-width:560px}}
+@media(max-width:600px){.help-card{padding:18px}.help-callout{padding:15px}.help-callout a{width:100%;justify-content:center}}
+
 </style>
 </head>
 <body>
-<header><div class="wrap nav"><a class="brand" href="#">J4N <span>FIX</span></a><nav class="navlinks"><a href="#planos">Planos</a><a href="#sobre">Sobre</a><a href="#duvidas">Dúvidas</a></nav><a class="navbtn" href="#conta">Minha conta</a></div></header>
+<header><div class="wrap nav"><a class="brand" href="#">J4N <span>FIX</span></a><nav class="navlinks"><a href="#planos">Planos</a><a href="#sobre">Sobre</a><a href="#ajuda">Ajuda</a><a href="#duvidas">Dúvidas</a></nav><a class="navbtn" href="#conta">Minha conta</a></div></header>
 <main>
 <section class="hero wrap" id="sobre"><div class="hero-copy"><div class="eyebrow"><i class="dot"></i> J4N FIX · PARA WINDOWS</div><h1>Seu Windows.<br><span>Do seu jeito.</span></h1><p class="lead">Ferramentas para personalizar e ajustar seu computador em uma experiência simples, organizada e feita para quem gosta de ter mais controle.</p><div class="hero-actions"><a class="cta" href="#planos">Conhecer os planos <span aria-hidden="true">↗</span></a><a class="secondary" href="#como-funciona">Como funciona</a></div><div class="hero-proof"><span><i>✓</i> Cartão ou Pix</span><span><i>✓</i> 1 computador por licença</span><span><i>✓</i> Compra pela Kiwify</span></div></div><div class="hero-visual" aria-label="Arte ilustrativa da identidade J4N Fix"><div class="visual-glow"></div><div class="visual-orbit orbit-one"></div><div class="visual-orbit orbit-two"></div><div class="visual-window"><div class="visual-top"><span class="visual-brand">J4N<span>FIX</span></span><span class="visual-dots"><i></i><i></i><i></i></span></div><div class="visual-content"><div class="visual-kicker">WINDOWS TOOLKIT</div><div class="visual-wordmark">J4N<br><b>FIX.</b></div><div class="visual-line"></div><div class="visual-bottom"><span>PERSONALIZE</span><span>·</span><span>AJUSTE</span><span>·</span><span>CONTROLE</span></div></div></div><div class="visual-stamp"><span class="stamp-icon">✦</span><span><b>J4N FIX</b><small>FEITO PARA WINDOWS</small></span></div></div><div class="payment-strip"><span class="payment-chip"><span>✓</span> Cartão de crédito</span><span class="payment-chip"><span>✓</span> Pix</span><span class="payment-chip">1 computador por licença</span></div></section>
 
@@ -307,6 +322,17 @@ footer{border-top-color:#22354c}
 <div class="trust"><div><b>Checkout Kiwify</b>Pagamento processado pela plataforma.</div><div><b>Licença individual</b>Uma ativação por computador.</div><div><b>Planos transparentes</b>Consulte as condições antes de pagar.</div></div>
 </section>
 <section class="section wrap" id="como-funciona"><div class="section-head"><h2>Comprar é simples</h2><p>Você escolhe o plano e conclui o pagamento com segurança pela Kiwify.</p></div><div class="steps"><article class="step"><span class="step-number">01</span><h3>Escolha seu plano</h3><p>Compare o tipo de licença, o valor e a forma de cobrança antes de continuar.</p></article><article class="step"><span class="step-number">02</span><h3>Pague pelo checkout</h3><p>Finalize na Kiwify usando cartão de crédito ou Pix. Não oferecemos boleto nem outras formas de pagamento.</p></article><article class="step"><span class="step-number">03</span><h3>Acesse sua conta</h3><p>Use na Área do Cliente o mesmo e-mail informado na compra para consultar sua licença e as instruções de acesso.</p></article></div><div class="trust"><div><b>Pagamento único</b>Essential e Performance não têm mensalidade.</div><div><b>Assinatura mensal</b>Ultimate: R$ 20,00 por mês, enquanto ativa.</div><div><b>Licença individual</b>Todos os planos são para 1 computador.</div></div></section>
+
+<section class="section wrap" id="ajuda">
+ <div class="section-head"><h2>Comece com o pé direito</h2><p>Um guia rápido para acessar sua compra, proteger sua licença e pedir ajuda se precisar.</p></div>
+ <div class="help-grid">
+  <article class="help-card"><span class="help-icon">01</span><h3>Depois da compra</h3><ol><li>Use na Área do Cliente o mesmo e-mail informado no checkout da Kiwify.</li><li>Confirme seu e-mail e entre na conta.</li><li>Aguarde a confirmação do pagamento e a vinculação da licença.</li></ol></article>
+  <article class="help-card"><span class="help-icon">02</span><h3>Baixe e ative</h3><ol><li>Consulte a Área do Cliente para verificar se o instalador está disponível.</li><li>Baixe somente pelo link exibido na sua conta.</li><li>Abra o aplicativo e siga as instruções de ativação da sua KEY.</li></ol></article>
+  <article class="help-card"><span class="help-icon">03</span><h3>Proteja sua licença</h3><ol><li>Cada licença é destinada a um computador.</li><li>Não publique nem compartilhe sua KEY.</li><li>Guarde o e-mail da compra e os dados da sua conta.</li></ol></article>
+ </div>
+ <div class="help-callout"><p><strong>Algo não saiu como esperado?</strong><br>Antes de pedir ajuda, informe o e-mail da compra, o plano e descreva o que aconteceu. Nunca envie sua senha ou dados completos do cartão.</p><a class="cta" href="mailto:rasta071anjos@gmail.com?subject=Ajuda%20com%20o%20J4N%20Fix">Falar com o suporte</a></div>
+</section>
+
 <section class="section wrap" id="duvidas"><div class="section-head"><h2>Perguntas frequentes</h2><p>Informações importantes antes de escolher.</p></div><div class="faq">
 <details><summary>Qual a diferença entre os planos?</summary><p>O Essential libera o conjunto básico; o Performance inclui os recursos adicionais desse nível; e o Ultimate libera o conjunto completo e os recursos exclusivos enquanto a assinatura estiver ativa. Consulte a descrição atualizada no checkout.</p></details>
 <details><summary>Os planos Essential e Performance têm mensalidade?</summary><p>Não. Ambos são pagamentos únicos. O Ultimate é uma assinatura recorrente de R$ 20,00 por mês.</p></details>
@@ -316,7 +342,7 @@ footer{border-top-color:#22354c}
 <details><summary>Como recebo o produto?</summary><p>Após a confirmação do pagamento, acesse a Área do Cliente com o mesmo e-mail usado no checkout para consultar sua licença e as instruções de acesso. Se houver alguma dificuldade, fale com o suporte.</p></details>
 </div></section>
 </main>
-<footer><div class="wrap foot"><div><strong>J4N FIX</strong> · Ferramentas para Windows<br><a href="mailto:rasta071anjos@gmail.com">Suporte: rasta071anjos@gmail.com</a></div><div><a href="privacy.html">Política de Privacidade</a> · <a href="exclusao-de-dados.html">Exclusão de dados</a> · © 2026 J4N Fix</div></div></footer>
+<footer><div class="wrap foot"><div><strong>J4N FIX</strong> · Ferramentas para Windows<br><a href="mailto:rasta071anjos@gmail.com">Suporte: rasta071anjos@gmail.com</a></div><div><a href="#ajuda">Central de ajuda</a> · <a href="privacy.html">Política de Privacidade</a> · <a href="exclusao-de-dados.html">Exclusão de dados</a> · © 2026 J4N Fix</div></div></footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
 <script>
