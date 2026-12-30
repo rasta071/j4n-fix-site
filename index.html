@@ -140,12 +140,104 @@ button,a{touch-action:manipulation}
   *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
 
+
+/* Identidade visual premium J4N Fix — atualização 2026 */
+:root{--bg:#070a12;--panel:#0e1422;--line:#26364d;--green:#38a8ff;--muted:#a6b4c8;--white:#f4f8ff;--text:#f4f8ff}
+body{background:radial-gradient(ellipse at 76% 12%,#102d51 0,transparent 34%),radial-gradient(ellipse at 10% 0%,#111c35 0,transparent 35%),#070a12}
+header{background:#080d18e8;border-bottom-color:#1b2a40}
+.brand span{color:#38a8ff}
+.navlinks a:hover{color:#69bdff}
+.navbtn,.cta{background:linear-gradient(135deg,#66c2ff,#238ce5);color:#03101d;box-shadow:0 8px 28px #168be52b}
+.navbtn:hover,.cta:hover{box-shadow:0 12px 34px #168be555}
+.hero{display:grid;grid-template-columns:1.02fr .98fr;gap:36px;align-items:center;text-align:left;padding:78px 0 48px;position:relative}
+.hero-copy{position:relative;z-index:1}
+.hero .eyebrow{background:#0c1b2d;border-color:#214d73;color:#a8d9ff}
+.hero h1{margin:22px 0 18px;max-width:620px;font-size:clamp(48px,6vw,76px)}
+.hero h1 span{background:linear-gradient(90deg,#8bd2ff,#329dff 65%,#a4bfff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero .lead{margin:0 0 25px;max-width:560px}
+.hero-actions{justify-content:flex-start}
+.hero-proof{display:flex;gap:15px;flex-wrap:wrap;margin-top:23px;color:#aabbd0;font-size:12px}
+.hero-proof span{display:flex;align-items:center;gap:7px}
+.hero-proof i{font-style:normal;color:#61baff;font-weight:900}
+.hero-visual{min-height:390px;position:relative;display:grid;place-items:center;isolation:isolate}
+.visual-glow{position:absolute;width:78%;height:78%;border-radius:50%;background:#087be8;filter:blur(85px);opacity:.24;z-index:-2}
+.visual-orbit{position:absolute;border:1px solid #3b9eea35;border-radius:50%;transform:rotate(-24deg)}
+.orbit-one{width:105%;height:55%}.orbit-two{width:90%;height:82%;transform:rotate(34deg)}
+.visual-window{width:min(100%,440px);min-height:300px;border:1px solid #3b587a;border-radius:22px;background:linear-gradient(145deg,#17263d,#0a1221 70%);box-shadow:0 28px 90px #0009,0 0 50px #168be51a;overflow:hidden;transform:rotate(-3deg);position:relative}
+.visual-top{height:48px;border-bottom:1px solid #2c405b;display:flex;align-items:center;justify-content:space-between;padding:0 19px;background:#ffffff05}
+.visual-brand{font-weight:950;letter-spacing:.06em;font-size:13px}.visual-brand span{color:#55b5ff;margin-left:3px}
+.visual-dots{display:flex;gap:5px}.visual-dots i{width:6px;height:6px;border-radius:50%;background:#54718f}
+.visual-content{padding:27px 30px 24px;position:relative}
+.visual-kicker{font-size:9px;letter-spacing:.25em;color:#8fb5d9;font-weight:800}
+.visual-wordmark{font-size:clamp(56px,7vw,88px);font-weight:950;line-height:.82;letter-spacing:-.09em;margin:24px 0 20px;color:#f4f8ff}
+.visual-wordmark b{color:#54b6ff}
+.visual-line{height:2px;width:68%;background:linear-gradient(90deg,#42b1ff,transparent)}
+.visual-bottom{display:flex;gap:9px;flex-wrap:wrap;margin-top:19px;color:#9fb6d0;font-size:8px;font-weight:800;letter-spacing:.12em}
+.visual-bottom span:nth-child(even){color:#42aaff}
+.visual-stamp{position:absolute;right:-2px;bottom:24px;display:flex;align-items:center;gap:10px;padding:12px 16px;border:1px solid #34577b;border-radius:13px;background:#0c1728;box-shadow:0 15px 40px #0008;transform:rotate(4deg)}
+.stamp-icon{font-size:25px;color:#62bdff}.visual-stamp b,.visual-stamp small{display:block}.visual-stamp b{font-size:12px;letter-spacing:.08em}.visual-stamp small{font-size:8px;color:#91a9c4;letter-spacing:.12em;margin-top:3px}
+.hero .payment-strip{grid-column:1/-1;justify-content:flex-start;margin-top:0}
+.payment-chip{border-color:#284967;background:#0c1726;color:#d4e7f8}
+.payment-chip span{color:#64bdff}
+.section-head h2{color:#f4f8ff}
+.plan{background:linear-gradient(155deg,#141f31,#0a101c 70%);border-color:#293c55;box-shadow:0 18px 55px #0007}
+.plan.featured{border-color:#399fe8;box-shadow:0 0 0 1px #39a8ff24,0 18px 60px #168be51a}
+.ribbon{background:#4bb2ff;color:#061321}
+.plan-tag{color:#80caff}
+.features li:before{color:#58baff}
+.plan-art{height:142px;border:1px solid #ffffff16;border-radius:13px;margin:-8px -8px 22px;padding:15px 16px;position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between}
+.plan-art:after{content:"";position:absolute;width:170px;height:170px;border:1px solid #ffffff24;border-radius:50%;right:-38px;top:-54px;box-shadow:0 0 0 18px #ffffff08,0 0 0 38px #ffffff05}
+.art-essential{background:radial-gradient(circle at 80% 15%,#327cb855,transparent 42%),linear-gradient(135deg,#152a43,#0a1423)}
+.art-performance{background:radial-gradient(circle at 80% 15%,#087ddc88,transparent 45%),linear-gradient(135deg,#102d4d,#081321)}
+.art-ultimate{background:radial-gradient(circle at 78% 12%,#6b8eff77,transparent 46%),linear-gradient(135deg,#1b2850,#0a1125)}
+.art-index,.art-caption{font-size:8px;letter-spacing:.18em;color:#a8c8e5;font-weight:800;z-index:1}
+.art-symbol{position:absolute;right:25px;top:26px;font-size:47px;color:#a6dcff;opacity:.8}
+.art-name{font-size:27px;font-weight:950;letter-spacing:-.06em;color:#f4f8ff;z-index:1}
+.art-caption{color:#86bce9}
+.trust div,.step{border-color:#293d56;background:linear-gradient(145deg,#111d2d,#0a111d)}
+.step-number{background:#102d48;color:#69bfff}
+.faq details{border-color:#293d56;background:#0c1421}
+.account-shell{border-color:#2c4562;background:linear-gradient(145deg,#111d2e,#0a111d)}
+.account-form input,.suggestion-form input,.suggestion-form select,.suggestion-form textarea{background:#080e19;border-color:#314761}
+.account-form input:focus{border-color:#4db4ff}
+.account-switch{color:#80caff}
+.account-license,.account-payment,.account-profile,.suggestion-panel{border-color:#2a3d56;background:#0b1422}
+.account-key code{border-color:#315273;color:#a9dcff}
+.account-key button{background:#102b45;color:#d8efff;border-color:#32618a}
+.download-panel{border-color:#2b70a8;background:linear-gradient(145deg,#10243a,#0b1422)}
+.countdown-tool{border-color:#2a4562;background:linear-gradient(145deg,#111e30,#0b1422)}
+.countdown-number strong{color:#63bcff}
+.account-settings summary{color:#73c4ff}
+.account-settings-form button{background:#54b6ff;color:#061321}
+footer{border-top-color:#22354c}
+@media(max-width:850px){
+ .hero{grid-template-columns:1fr;gap:16px;padding:58px 0 38px}
+ .hero-copy{text-align:center}
+ .hero .lead{margin-left:auto;margin-right:auto}
+ .hero-actions,.hero-proof{justify-content:center}
+ .hero-visual{min-height:330px}
+ .hero .payment-strip{justify-content:center}
+}
+@media(max-width:600px){
+ .hero{padding:44px 0 30px;gap:8px}
+ .hero h1{font-size:clamp(43px,12vw,58px);margin:18px auto 14px}
+ .hero .lead{font-size:15px}
+ .hero-actions{display:grid;grid-template-columns:1fr}
+ .hero-visual{min-height:280px;margin:0 -5px}
+ .visual-window{width:94%;min-height:245px}
+ .visual-content{padding:23px 23px 19px}
+ .visual-wordmark{font-size:65px;margin:21px 0 17px}
+ .visual-stamp{right:0;bottom:12px;padding:10px 12px}
+ .hero-proof{gap:9px 13px;font-size:11px}
+ .plan-art{height:125px}
+}
+
 </style>
 </head>
 <body>
 <header><div class="wrap nav"><a class="brand" href="#">J4N <span>FIX</span></a><nav class="navlinks"><a href="#planos">Planos</a><a href="#sobre">Sobre</a><a href="#duvidas">Dúvidas</a></nav><a class="navbtn" href="#conta">Minha conta</a></div></header>
 <main>
-<section class="hero wrap" id="sobre"><div class="eyebrow"><i class="dot"></i> Ferramentas para Windows</div><h1>Mais controle.<br><span>Mais possibilidades.</span></h1><p class="lead">Conheça o J4N Fix: uma interface para reunir ferramentas de otimização, personalização e ajustes do seu computador. Escolha o plano que combina com você.</p><div class="hero-actions"><a class="cta" href="#planos">Ver planos e preços</a><a class="secondary" href="#como-funciona">Como funciona</a></div><div class="payment-strip"><span class="payment-chip"><span>✓</span>Cartão de crédito</span><span class="payment-chip"><span>✓</span>Pix</span><span class="payment-chip">1 computador por licença</span></div></section>
+<section class="hero wrap" id="sobre"><div class="hero-copy"><div class="eyebrow"><i class="dot"></i> J4N FIX · PARA WINDOWS</div><h1>Seu Windows.<br><span>Do seu jeito.</span></h1><p class="lead">Ferramentas para personalizar e ajustar seu computador em uma experiência simples, organizada e feita para quem gosta de ter mais controle.</p><div class="hero-actions"><a class="cta" href="#planos">Conhecer os planos <span aria-hidden="true">↗</span></a><a class="secondary" href="#como-funciona">Como funciona</a></div><div class="hero-proof"><span><i>✓</i> Cartão ou Pix</span><span><i>✓</i> 1 computador por licença</span><span><i>✓</i> Compra pela Kiwify</span></div></div><div class="hero-visual" aria-label="Arte ilustrativa da identidade J4N Fix"><div class="visual-glow"></div><div class="visual-orbit orbit-one"></div><div class="visual-orbit orbit-two"></div><div class="visual-window"><div class="visual-top"><span class="visual-brand">J4N<span>FIX</span></span><span class="visual-dots"><i></i><i></i><i></i></span></div><div class="visual-content"><div class="visual-kicker">WINDOWS TOOLKIT</div><div class="visual-wordmark">J4N<br><b>FIX.</b></div><div class="visual-line"></div><div class="visual-bottom"><span>PERSONALIZE</span><span>·</span><span>AJUSTE</span><span>·</span><span>CONTROLE</span></div></div></div><div class="visual-stamp"><span class="stamp-icon">✦</span><span><b>J4N FIX</b><small>FEITO PARA WINDOWS</small></span></div></div><div class="payment-strip"><span class="payment-chip"><span>✓</span> Cartão de crédito</span><span class="payment-chip"><span>✓</span> Pix</span><span class="payment-chip">1 computador por licença</span></div></section>
 
 <section class="account-section wrap" id="conta">
  <div class="account-shell">
@@ -208,9 +300,9 @@ button,a{touch-action:manipulation}
 </section>
 <section class="section wrap" id="planos"><div class="section-head"><h2>Escolha seu plano</h2><p>Uma licença para 1 computador. Pagamento processado com segurança pela Kiwify.</p></div>
 <div class="plans">
-<article class="plan"><div class="plan-tag">Entrada</div><h3>Essential</h3><p class="desc">Para começar com os recursos essenciais do J4N Fix.</p><div class="price">R$ 29,90</div><div class="billing">Pagamento único · licença permanente</div><div class="rule"></div><ul class="features"><li>Acesso ao conjunto Essential</li><li>Licença para 1 computador</li><li>Correções compatíveis com o plano</li><li>Ativação vinculada ao dispositivo</li></ul><a class="cta" href="https://pay.kiwify.com.br/3V6DbXO" target="_blank" rel="noopener noreferrer">Adquirir Essential</a><p class="note">Confira os detalhes e condições no checkout.</p></article>
-<article class="plan featured"><div class="ribbon">MAIS RECURSOS</div><div class="plan-tag">Intermediário</div><h3>Performance</h3><p class="desc">Para quem quer ampliar o conjunto de ferramentas disponíveis.</p><div class="price">R$ 49,90</div><div class="billing">Pagamento único · licença permanente</div><div class="rule"></div><ul class="features"><li>Tudo do plano Essential</li><li>Recursos adicionais do Performance</li><li>Licença para 1 computador</li><li>Correções compatíveis com o plano</li></ul><a class="cta" href="https://pay.kiwify.com.br/LaEfc3C" target="_blank" rel="noopener noreferrer">Adquirir Performance</a><p class="note">Confira os detalhes e condições no checkout.</p></article>
-<article class="plan"><div class="plan-tag">Completo</div><h3>Ultimate</h3><p class="desc">Acesso completo enquanto a assinatura estiver ativa.</p><div class="price">R$ 20,00 <small>/ mês</small></div><div class="billing">Assinatura recorrente · cobrança mensal</div><div class="rule"></div><ul class="features"><li>Tudo dos planos anteriores</li><li>Recursos exclusivos do Ultimate</li><li>Atualizações exclusivas enquanto ativo</li><li>Licença para 1 computador</li></ul><a class="cta" href="https://pay.kiwify.com.br/HkLPihE" target="_blank" rel="noopener noreferrer">Assinar Ultimate</a><p class="note">A renovação é recorrente. Consulte cancelamento no checkout.</p></article>
+<article class="plan"><div class="plan-art art-essential"><span class="art-index">01 / J4N FIX</span><span class="art-symbol">◈</span><span class="art-name">ESSENTIAL</span><span class="art-caption">THE CORE EDITION</span></div><div class="plan-tag">Entrada</div><h3>Essential</h3><p class="desc">Para começar com os recursos essenciais do J4N Fix.</p><div class="price">R$ 29,90</div><div class="billing">Pagamento único · licença permanente</div><div class="rule"></div><ul class="features"><li>Acesso ao conjunto Essential</li><li>Licença para 1 computador</li><li>Correções compatíveis com o plano</li><li>Ativação vinculada ao dispositivo</li></ul><a class="cta" href="https://pay.kiwify.com.br/3V6DbXO" target="_blank" rel="noopener noreferrer">Adquirir Essential</a><p class="note">Confira os detalhes e condições no checkout.</p></article>
+<article class="plan featured"><div class="ribbon">MAIS RECURSOS</div><div class="plan-art art-performance"><span class="art-index">02 / J4N FIX</span><span class="art-symbol">⌁</span><span class="art-name">PERFORMANCE</span><span class="art-caption">THE POWER EDITION</span></div><div class="plan-tag">Intermediário</div><h3>Performance</h3><p class="desc">Para quem quer ampliar o conjunto de ferramentas disponíveis.</p><div class="price">R$ 49,90</div><div class="billing">Pagamento único · licença permanente</div><div class="rule"></div><ul class="features"><li>Tudo do plano Essential</li><li>Recursos adicionais do Performance</li><li>Licença para 1 computador</li><li>Correções compatíveis com o plano</li></ul><a class="cta" href="https://pay.kiwify.com.br/LaEfc3C" target="_blank" rel="noopener noreferrer">Adquirir Performance</a><p class="note">Confira os detalhes e condições no checkout.</p></article>
+<article class="plan"><div class="plan-art art-ultimate"><span class="art-index">03 / J4N FIX</span><span class="art-symbol">✦</span><span class="art-name">ULTIMATE</span><span class="art-caption">THE COMPLETE EDITION</span></div><div class="plan-tag">Completo</div><h3>Ultimate</h3><p class="desc">Acesso completo enquanto a assinatura estiver ativa.</p><div class="price">R$ 20,00 <small>/ mês</small></div><div class="billing">Assinatura recorrente · cobrança mensal</div><div class="rule"></div><ul class="features"><li>Tudo dos planos anteriores</li><li>Recursos exclusivos do Ultimate</li><li>Atualizações exclusivas enquanto ativo</li><li>Licença para 1 computador</li></ul><a class="cta" href="https://pay.kiwify.com.br/HkLPihE" target="_blank" rel="noopener noreferrer">Assinar Ultimate</a><p class="note">A renovação é recorrente. Consulte cancelamento no checkout.</p></article>
 </div>
 <div class="trust"><div><b>Checkout Kiwify</b>Pagamento processado pela plataforma.</div><div><b>Licença individual</b>Uma ativação por computador.</div><div><b>Planos transparentes</b>Consulte as condições antes de pagar.</div></div>
 </section>
