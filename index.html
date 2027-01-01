@@ -279,6 +279,39 @@ footer{border-top-color:#22354c}
 body.checkout-open{overflow:hidden}
 @media(max-width:480px){.checkout-dialog{padding:21px;border-radius:17px}.checkout-dialog h2{font-size:24px}.checkout-actions{grid-template-columns:1fr}.checkout-actions button{min-height:48px}}
 @media(prefers-reduced-motion:reduce){.checkout-overlay,.checkout-dialog{transition:none}}
+
+/* Realce dos planos ao passar o mouse, focar ou tocar */
+#planos .plan{
+  cursor:default;
+  transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease,background .2s ease;
+}
+@media (hover:hover) and (pointer:fine){
+  #planos .plan:hover{
+    transform:translateY(-6px);
+    border-color:#399fe8;
+    box-shadow:0 0 0 1px #399fe833,0 22px 58px #168be52b;
+    background:linear-gradient(155deg,#192942,#0d1727 70%);
+  }
+  #planos .plan.featured:hover{
+    border-color:#69c2ff;
+    box-shadow:0 0 0 2px #399fe866,0 24px 64px #168be533;
+  }
+}
+#planos .plan:focus-within{
+  border-color:#69c2ff;
+  box-shadow:0 0 0 2px #399fe866,0 20px 55px #168be522;
+}
+@media (hover:none), (pointer:coarse){
+  #planos .plan:active{
+    transform:scale(.99);
+    border-color:#69c2ff;
+    box-shadow:0 0 0 2px #399fe866,0 14px 38px #168be522;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  #planos .plan{transition:none}
+}
+
 </style>
   <meta name="google-site-verification" content="QSCRgP0j49eLAZWQL4KR6r7pL720dTsBUhAObSXVYJw" />
 </head>
