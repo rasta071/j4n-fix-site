@@ -314,13 +314,21 @@ body.checkout-open{overflow:hidden}
   #planos .plans > article.plan{transition:none;will-change:auto}
 }
 
+
+/* Minha conta funciona como uma tela/aba própria, sem rolar até o rodapé */
+body.account-view main>*:not(#conta){display:none!important}
+body.account-view #conta{display:block!important;order:0;min-height:calc(100vh - 76px);padding-top:42px;padding-bottom:56px}
+body.account-view #conta .account-shell{min-height:420px}
+body.account-view header .navlinks{display:none}
+body.account-view header .nav{justify-content:space-between}
+@media(max-width:850px){body.account-view #conta{min-height:calc(100vh - 68px);padding-top:28px}}
 </style>
   <meta name="google-site-verification" content="QSCRgP0j49eLAZWQL4KR6r7pL720dTsBUhAObSXVYJw" />
 </head>
 <body>
-<header><div class="wrap nav"><a class="brand" href="#">J4N <span>FIX</span></a><nav class="navlinks"><a href="#planos">Planos</a><a href="#sobre">Sobre</a><a href="#ajuda">Ajuda</a><a href="#duvidas">Dúvidas</a></nav><a class="navbtn" href="#conta">Minha conta</a></div></header>
+<header><div class="wrap nav"><a class="brand" href="#inicio">J4N <span>FIX</span></a><nav class="navlinks"><a href="#planos">Planos</a><a href="#sobre">Sobre</a><a href="#ajuda">Ajuda</a><a href="#duvidas">Dúvidas</a></nav><a class="navbtn" id="accountNavButton" href="#conta">Minha conta</a></div></header>
 <main>
-<section class="hero wrap" id="sobre"><div class="hero-copy"><div class="eyebrow"><i class="dot"></i> J4N FIX · PARA WINDOWS</div><h1>Seu Windows.<br><span>Do seu jeito.</span></h1><p class="lead">Ferramentas para personalizar e ajustar seu computador em uma experiência simples, organizada e feita para quem gosta de ter mais controle.</p><div class="hero-actions"><a class="cta" href="#planos">Conhecer os planos <span aria-hidden="true">↗</span></a><a class="secondary" href="#como-funciona">Como funciona</a></div><div class="hero-proof"><span><i>✓</i> Cartão ou Pix</span><span><i>✓</i> 1 computador por licença</span><span><i>✓</i> Compra pela Kiwify</span></div></div><div class="hero-visual" aria-label="Arte ilustrativa da identidade J4N Fix"><div class="visual-glow"></div><div class="visual-orbit orbit-one"></div><div class="visual-orbit orbit-two"></div><div class="visual-window"><div class="visual-top"><span class="visual-brand">J4N<span>FIX</span></span><span class="visual-dots"><i></i><i></i><i></i></span></div><div class="visual-content"><div class="visual-kicker">WINDOWS TOOLKIT</div><div class="visual-wordmark">J4N<br><b>FIX.</b></div><div class="visual-line"></div><div class="visual-bottom"><span>PERSONALIZE</span><span>·</span><span>AJUSTE</span><span>·</span><span>CONTROLE</span></div></div></div><div class="visual-stamp"><span class="stamp-icon">✦</span><span><b>J4N FIX</b><small>FEITO PARA WINDOWS</small></span></div></div><div class="payment-strip"><span class="payment-chip"><span>✓</span> Cartão de crédito</span><span class="payment-chip"><span>✓</span> Pix</span><span class="payment-chip">1 computador por licença</span></div></section>
+<section class="hero wrap" id="inicio" data-home><div class="hero-copy"><div class="eyebrow"><i class="dot"></i> J4N FIX · PARA WINDOWS</div><h1>Seu Windows.<br><span>Do seu jeito.</span></h1><p class="lead">Ferramentas para personalizar e ajustar seu computador em uma experiência simples, organizada e feita para quem gosta de ter mais controle.</p><div class="hero-actions"><a class="cta" href="#planos">Conhecer os planos <span aria-hidden="true">↗</span></a><a class="secondary" href="#como-funciona">Como funciona</a></div><div class="hero-proof"><span><i>✓</i> Cartão ou Pix</span><span><i>✓</i> 1 computador por licença</span><span><i>✓</i> Compra pela Kiwify</span></div></div><div class="hero-visual" aria-label="Arte ilustrativa da identidade J4N Fix"><div class="visual-glow"></div><div class="visual-orbit orbit-one"></div><div class="visual-orbit orbit-two"></div><div class="visual-window"><div class="visual-top"><span class="visual-brand">J4N<span>FIX</span></span><span class="visual-dots"><i></i><i></i><i></i></span></div><div class="visual-content"><div class="visual-kicker">WINDOWS TOOLKIT</div><div class="visual-wordmark">J4N<br><b>FIX.</b></div><div class="visual-line"></div><div class="visual-bottom"><span>PERSONALIZE</span><span>·</span><span>AJUSTE</span><span>·</span><span>CONTROLE</span></div></div></div><div class="visual-stamp"><span class="stamp-icon">✦</span><span><b>J4N FIX</b><small>FEITO PARA WINDOWS</small></span></div></div><div class="payment-strip"><span class="payment-chip"><span>✓</span> Cartão de crédito</span><span class="payment-chip"><span>✓</span> Pix</span><span class="payment-chip">1 computador por licença</span></div></section>
 
 <section class="account-section wrap" id="conta">
  <div class="account-shell">
@@ -814,6 +822,27 @@ body.checkout-open{overflow:hidden}
    continueButton.textContent="Abrindo checkout...";
    window.location.assign(destination);
  });
+})();
+</script>
+
+<script>
+/* Navegação entre a página inicial e a tela Minha conta */
+(()=>{
+ const accountButton=document.getElementById("accountNavButton");
+ const brand=document.querySelector(".brand");
+ function renderPage(){
+   const isAccount=location.hash==="#conta";
+   document.body.classList.toggle("account-view",isAccount);
+   if(accountButton){
+     accountButton.textContent=isAccount?"Voltar ao site":"Minha conta";
+     accountButton.setAttribute("href",isAccount?"#inicio":"#conta");
+     accountButton.setAttribute("aria-label",isAccount?"Voltar à página inicial":"Abrir minha conta");
+   }
+   if(brand) brand.setAttribute("href","#inicio");
+   if(isAccount) window.scrollTo({top:0,behavior:"instant"});
+ }
+ window.addEventListener("hashchange",renderPage);
+ renderPage();
 })();
 </script>
 </body></html>
