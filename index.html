@@ -315,7 +315,8 @@ body.checkout-open{overflow:hidden}
 }
 
 
-/* Minha conta funciona como uma tela/aba própria, sem rolar até o rodapé */
+/* Minha conta existe somente na tela própria; nunca aparece na página inicial */
+#conta{display:none!important}
 body.account-view main>*:not(#conta){display:none!important}
 body.account-view #conta{display:block!important;order:0;min-height:calc(100vh - 76px);padding-top:42px;padding-bottom:56px}
 body.account-view #conta .account-shell{min-height:420px}
