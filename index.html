@@ -247,6 +247,30 @@ footer{border-top-color:#22354c}
 @media(max-width:850px){.help-grid{grid-template-columns:1fr;max-width:560px}.help-callout{max-width:560px}}
 @media(max-width:600px){.help-card{padding:18px}.help-callout{padding:15px}.help-callout a{width:100%;justify-content:center}}
 
+/* Transição de compra: confirmação clara antes de abrir o checkout */
+.checkout-overlay{position:fixed;inset:0;z-index:30;display:grid;place-items:center;padding:20px;background:rgba(2,7,4,.78);backdrop-filter:blur(10px);opacity:0;visibility:hidden;transition:opacity .2s ease,visibility .2s ease}
+.checkout-overlay.is-open{opacity:1;visibility:visible}
+.checkout-dialog{width:min(100%,460px);border:1px solid #345340;border-radius:20px;padding:26px;background:linear-gradient(155deg,#14221a,#0a100c);box-shadow:0 28px 100px #000b;transform:translateY(12px) scale(.985);transition:transform .2s ease}
+.checkout-overlay.is-open .checkout-dialog{transform:translateY(0) scale(1)}
+.checkout-mark{width:44px;height:44px;display:grid;place-items:center;border:1px solid #34794d;border-radius:13px;background:#102b1b;color:var(--green);font-size:22px;font-weight:900}
+.checkout-kicker{margin:18px 0 7px;color:#9cebb8;font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
+.checkout-dialog h2{margin:0 0 9px;font-size:27px;letter-spacing:-.04em}
+.checkout-dialog>p{margin:0;color:var(--muted);font-size:14px;line-height:1.6}
+.checkout-summary{display:flex;justify-content:space-between;align-items:center;gap:15px;margin:20px 0;padding:15px;border:1px solid #2b4033;border-radius:12px;background:#080f0b}
+.checkout-summary span{color:var(--muted);font-size:12px}
+.checkout-summary strong{display:block;margin-top:4px;color:var(--text);font-size:17px}
+.checkout-summary b{color:var(--green);font-size:19px;white-space:nowrap}
+.checkout-security{display:flex;gap:9px;align-items:flex-start;margin:0 0 20px;color:#aab9af;font-size:12px;line-height:1.5}
+.checkout-security span{color:var(--green);font-size:16px}
+.checkout-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.checkout-actions button{min-height:46px;border-radius:10px;font:inherit;font-weight:800;cursor:pointer}
+.checkout-continue{border:0;background:var(--green);color:#06120a}
+.checkout-back{border:1px solid #3a5042;background:transparent;color:#dce8df}
+.checkout-continue:hover{filter:brightness(1.06)}
+.checkout-back:hover{border-color:var(--green)}
+body.checkout-open{overflow:hidden}
+@media(max-width:480px){.checkout-dialog{padding:21px;border-radius:17px}.checkout-dialog h2{font-size:24px}.checkout-actions{grid-template-columns:1fr}.checkout-actions button{min-height:48px}}
+@media(prefers-reduced-motion:reduce){.checkout-overlay,.checkout-dialog{transition:none}}
 </style>
 </head>
 <body>
@@ -341,6 +365,19 @@ footer{border-top-color:#22354c}
 <details><summary>Quais formas de pagamento são aceitas?</summary><p>Você pode pagar com cartão de crédito ou Pix. Boleto e outras formas de pagamento não estão disponíveis.</p></details>
 <details><summary>Como recebo o produto?</summary><p>Após a confirmação do pagamento, acesse a Área do Cliente com o mesmo e-mail usado no checkout para consultar sua licença e as instruções de acesso. Se houver alguma dificuldade, fale com o suporte.</p></details>
 </div></section>
+
+<div class="checkout-overlay" id="checkoutOverlay" aria-hidden="true">
+ <section class="checkout-dialog" role="dialog" aria-modal="true" aria-labelledby="checkoutTitle" aria-describedby="checkoutDescription">
+  <div class="checkout-mark" aria-hidden="true">✓</div>
+  <div class="checkout-kicker">Quase lá</div>
+  <h2 id="checkoutTitle">Confirmar seu plano</h2>
+  <p id="checkoutDescription">Você está prestes a continuar para o ambiente de pagamento seguro da Kiwify.</p>
+  <div class="checkout-summary"><div><span>Plano selecionado</span><strong id="checkoutPlanName">J4N Fix</strong></div><b id="checkoutPlanPrice">—</b></div>
+  <div class="checkout-security"><span aria-hidden="true">●</span><div>O pagamento será processado pela Kiwify. Depois, você poderá voltar à área do cliente do J4N Fix.</div></div>
+  <div class="checkout-actions"><button class="checkout-back" id="checkoutCancel" type="button">Voltar aos planos</button><button class="checkout-continue" id="checkoutContinue" type="button">Continuar para pagamento</button></div>
+ </section>
+</div>
+
 </main>
 <footer><div class="wrap foot"><div><strong>J4N FIX</strong> · Ferramentas para Windows<br><a href="mailto:rasta071anjos@gmail.com">Suporte: rasta071anjos@gmail.com</a></div><div><a href="#ajuda">Central de ajuda</a> · <a href="privacy.html">Política de Privacidade</a> · <a href="exclusao-de-dados.html">Exclusão de dados</a> · © 2026 J4N Fix</div></div></footer>
 
@@ -680,6 +717,59 @@ footer{border-top-color:#22354c}
  setMode("login");
  loadOAuthProviders();
  loadAccount();
+})();
+</script>
+<script>
+(() => {
+ const overlay=document.getElementById("checkoutOverlay");
+ if(!overlay)return;
+ const planName=document.getElementById("checkoutPlanName");
+ const planPrice=document.getElementById("checkoutPlanPrice");
+ const continueButton=document.getElementById("checkoutContinue");
+ const cancelButton=document.getElementById("checkoutCancel");
+ const checkoutLinks=document.querySelectorAll("#planos .plan a.cta[href*='pay.kiwify.com.br/']");
+ let destination="";
+ let previousFocus=null;
+ const close=()=>{
+   overlay.classList.remove("is-open");
+   overlay.setAttribute("aria-hidden","true");
+   document.body.classList.remove("checkout-open");
+   destination="";
+   if(previousFocus?.isConnected)previousFocus.focus();
+ };
+ checkoutLinks.forEach(link=>{
+   link.addEventListener("click",event=>{
+     event.preventDefault();
+     destination=link.href;
+     previousFocus=link;
+     const card=link.closest(".plan");
+     planName.textContent=card?.querySelector("h3")?.textContent?.trim()||"J4N Fix";
+     const price=card?.querySelector(".price")?.innerText?.replace(/\s+/g," ").trim()||"Consulte no checkout";
+     planPrice.textContent=price;
+     overlay.classList.add("is-open");
+     overlay.setAttribute("aria-hidden","false");
+     document.body.classList.add("checkout-open");
+     cancelButton.focus();
+   });
+ });
+ cancelButton.addEventListener("click",close);
+ overlay.addEventListener("click",event=>{if(event.target===overlay)close();});
+ document.addEventListener("keydown",event=>{
+   if(!overlay.classList.contains("is-open"))return;
+   if(event.key==="Escape"){close();return;}
+   if(event.key==="Tab"){
+     const controls=[cancelButton,continueButton];
+     const first=controls[0],last=controls[controls.length-1];
+     if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}
+     else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}
+   }
+ });
+ continueButton.addEventListener("click",()=>{
+   if(!destination)return;
+   continueButton.disabled=true;
+   continueButton.textContent="Abrindo checkout...";
+   window.location.assign(destination);
+ });
 })();
 </script>
 </body></html>
