@@ -347,6 +347,26 @@ body.account-view header .nav{justify-content:space-between}
  .hero-visual .visual-window,.hero-visual .visual-stamp,.plan,.step,.help-card,.trust>div,.cta,.secondary,.navbtn,.payment-chip{transition:none}
 }
 
+
+/* Fundo atmosférico com névoa suave: usa somente os tons já existentes */
+body{position:relative;isolation:isolate;background-color:var(--bg);background-image:radial-gradient(ellipse at 50% -20%,#153321 0,transparent 45%)}
+body::before,body::after{content:"";position:fixed;inset:-18%;z-index:-1;pointer-events:none;border-radius:50%;filter:blur(72px);opacity:.18;transform:translate3d(0,0,0)}
+body::before{background:radial-gradient(ellipse at 22% 28%,#39e68133 0,transparent 34%),radial-gradient(ellipse at 76% 62%,#1d754533 0,transparent 38%);animation:j4nFogDriftA 34s ease-in-out infinite alternate}
+body::after{background:radial-gradient(ellipse at 72% 18%,#39e68126 0,transparent 32%),radial-gradient(ellipse at 28% 78%,#174b302e 0,transparent 40%);animation:j4nFogDriftB 42s ease-in-out infinite alternate;opacity:.13}
+@keyframes j4nFogDriftA{from{transform:translate3d(-2%, -1%,0) scale(1)}to{transform:translate3d(3%,2%,0) scale(1.08)}}
+@keyframes j4nFogDriftB{from{transform:translate3d(2%,1%,0) scale(1.04)}to{transform:translate3d(-3%,-2%,0) scale(.98)}}
+.site-notice{position:relative;display:flex;align-items:flex-start;gap:22px;margin:8px auto 58px;padding:26px 30px;border:1px solid #294535;border-radius:20px;background:linear-gradient(115deg,#101b15eF,#0c130ff2);box-shadow:0 18px 60px #0004;overflow:hidden}
+.site-notice:before{content:"";position:absolute;inset:0 auto 0 0;width:3px;background:linear-gradient(180deg,#39e681,#1d7545);opacity:.9}
+.site-notice-mark{flex:0 0 44px;width:44px;height:44px;display:grid;place-items:center;border:1px solid #315b40;border-radius:14px;color:var(--green);background:#153321;font-size:22px}
+.site-notice-copy{max-width:820px}
+.site-notice .eyebrow{font-size:11px;letter-spacing:.14em;color:var(--green);font-weight:750}
+.site-notice h2{font-size:clamp(20px,3vw,27px);margin:8px 0 10px;letter-spacing:-.03em}
+.site-notice p{color:var(--muted);line-height:1.7;margin:8px 0}
+.notice-link{display:inline-flex;align-items:center;gap:9px;margin-top:10px;color:var(--green);font-weight:700;transition:gap .25s ease,opacity .25s ease}
+.notice-link:hover{gap:14px;opacity:.86}
+@media(max-width:620px){.site-notice{gap:14px;padding:20px 18px;margin-bottom:42px}.site-notice-mark{flex-basis:36px;width:36px;height:36px;border-radius:11px}}
+@media(prefers-reduced-motion:reduce){body::before,body::after{animation:none}.notice-link{transition:none}}
+
 </style>
   <meta name="google-site-verification" content="QSCRgP0j49eLAZWQL4KR6r7pL720dTsBUhAObSXVYJw" />
 </head>
@@ -354,6 +374,17 @@ body.account-view header .nav{justify-content:space-between}
 <header><div class="wrap nav"><a class="brand" href="#inicio">J4N <span>FIX</span></a><nav class="navlinks"><a href="#planos">Planos</a><a href="#sobre">Sobre</a><a href="#ajuda">Ajuda</a><a href="#duvidas">Dúvidas</a></nav><a class="navbtn" id="accountNavButton" href="#conta">Minha conta</a></div></header>
 <main>
 <section class="hero wrap" id="inicio" data-home><div class="hero-copy"><div class="eyebrow"><i class="dot"></i> J4N FIX · PARA WINDOWS</div><h1>Seu Windows.<br><span>Do seu jeito.</span></h1><p class="lead">Ferramentas para personalizar e ajustar seu computador em uma experiência simples, organizada e feita para quem gosta de ter mais controle.</p><div class="hero-actions"><a class="cta" href="#planos">Conhecer os planos <span aria-hidden="true">↗</span></a><a class="secondary" href="#como-funciona">Como funciona</a></div><div class="hero-proof"><span><i>✓</i> Cartão ou Pix</span><span><i>✓</i> 1 computador por licença</span><span><i>✓</i> Compra pela Kiwify</span></div></div><div class="hero-visual" aria-label="Arte ilustrativa da identidade J4N Fix"><div class="visual-glow"></div><div class="visual-orbit orbit-one"></div><div class="visual-orbit orbit-two"></div><div class="visual-window"><div class="visual-top"><span class="visual-brand">J4N<span>FIX</span></span><span class="visual-dots"><i></i><i></i><i></i></span></div><div class="visual-content"><div class="visual-kicker">WINDOWS TOOLKIT</div><div class="visual-wordmark">J4N<br><b>FIX.</b></div><div class="visual-line"></div><div class="visual-bottom"><span>PERSONALIZE</span><span>·</span><span>AJUSTE</span><span>·</span><span>CONTROLE</span></div></div></div><div class="visual-stamp"><span class="stamp-icon">✦</span><span><b>J4N FIX</b><small>FEITO PARA WINDOWS</small></span></div></div><div class="payment-strip"><span class="payment-chip"><span>✓</span> Cartão de crédito</span><span class="payment-chip"><span>✓</span> Pix</span><span class="payment-chip">1 computador por licença</span></div></section>
+
+<section class="site-notice wrap" aria-label="Aviso importante do J4N Fix">
+ <div class="site-notice-mark" aria-hidden="true">✦</div>
+ <div class="site-notice-copy">
+  <span class="eyebrow">J4N FIX · AVISO IMPORTANTE</span>
+  <h2>Seu aplicativo e sua conta, sempre em sintonia.</h2>
+  <p>Recomendamos criar sua conta gratuita no site antes de comprar. Depois da compra, use o mesmo e-mail para vincular sua licença. A Área do Cliente é o lugar indicado para gerenciar seus dados, alterar sua senha, consultar sua licença e encontrar orientações de suporte.</p>
+  <p>Dentro do aplicativo, você também encontrará acesso ao suporte. Para gerenciar sua conta com mais facilidade, visite o site oficial.</p>
+  <a class="notice-link" href="#conta">Acessar Minha conta <span aria-hidden="true">↗</span></a>
+ </div>
+</section>
 
 <section class="account-section wrap" id="conta">
  <div class="account-shell">
