@@ -323,6 +323,30 @@ body.account-view #conta .account-shell{min-height:420px}
 body.account-view header .navlinks{display:none}
 body.account-view header .nav{justify-content:space-between}
 @media(max-width:850px){body.account-view #conta{min-height:calc(100vh - 68px);padding-top:28px}}
+
+/* Microinterações sutis: mantém a paleta original do J4N Fix */
+@keyframes j4nAmbientFloat{0%,100%{transform:translate3d(0,0,0)}50%{transform:translate3d(0,-7px,0)}}
+@keyframes j4nGlowPulse{0%,100%{opacity:.48;filter:blur(24px)}50%{opacity:.72;filter:blur(30px)}}
+.hero-visual{isolation:isolate}
+.hero-visual .visual-window{transition:transform .65s cubic-bezier(.2,.75,.2,1),box-shadow .65s ease;animation:j4nAmbientFloat 7s ease-in-out infinite}
+.hero-visual .visual-glow{animation:j4nGlowPulse 8s ease-in-out infinite}
+.hero-visual .visual-stamp{transition:transform .55s cubic-bezier(.2,.75,.2,1)}
+.hero-visual:hover .visual-window{transform:translateY(-5px) rotateX(1deg);box-shadow:0 28px 90px #0008}
+.hero-visual:hover .visual-stamp{transform:translateY(-4px)}
+.plan,.step,.help-card,.trust>div{transition:transform .35s cubic-bezier(.2,.75,.2,1),border-color .35s ease,box-shadow .35s ease,background-color .35s ease}
+.plan:hover,.step:hover,.help-card:hover,.trust>div:hover{transform:translateY(-4px);border-color:#477b59;box-shadow:0 16px 42px #0005}
+.cta,.secondary,.navbtn,.payment-chip{transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease,filter .25s ease}
+.cta:active,.secondary:active,.navbtn:active{transform:translateY(1px) scale(.985)}
+.account-settings summary{scroll-margin-top:100px}
+@media(hover:none),(pointer:coarse){
+ .plan:hover,.step:hover,.help-card:hover,.trust>div:hover,.hero-visual:hover .visual-window,.hero-visual:hover .visual-stamp{transform:none;box-shadow:none}
+ .plan:active,.step:active,.help-card:active{transform:scale(.995);border-color:#477b59}
+}
+@media(prefers-reduced-motion:reduce){
+ .hero-visual .visual-window,.hero-visual .visual-glow{animation:none}
+ .hero-visual .visual-window,.hero-visual .visual-stamp,.plan,.step,.help-card,.trust>div,.cta,.secondary,.navbtn,.payment-chip{transition:none}
+}
+
 </style>
   <meta name="google-site-verification" content="QSCRgP0j49eLAZWQL4KR6r7pL720dTsBUhAObSXVYJw" />
 </head>
@@ -336,7 +360,7 @@ body.account-view header .nav{justify-content:space-between}
   <div class="account-copy" id="accountIntro">
    <div class="eyebrow"><i class="dot"></i> Área do cliente</div>
    <h2>Sua licença em um só lugar.</h2>
-   <p>Crie sua conta gratuitamente antes ou depois da compra. Se você já comprou, cadastre-se usando o mesmo e-mail informado no checkout da Kiwify para localizar sua licença.</p><div class="account-before-buy"><strong>Já comprou ou ainda vai comprar?</strong> Você pode criar sua conta a qualquer momento. Use o mesmo e-mail informado no checkout da Kiwify para que sua compra seja vinculada automaticamente depois da confirmação do pagamento.</div>
+   <p>Recomendamos criar sua conta gratuita antes de comprar. Assim, você já terá sua Área do Cliente pronta para acompanhar a licença. Depois, faça a compra na Kiwify usando exatamente o mesmo e-mail cadastrado.</p><div class="account-before-buy"><strong>Já comprou antes de criar a conta?</strong> Sem problema: crie sua conta depois usando o mesmo e-mail informado no checkout da Kiwify. Após a confirmação do pagamento, sua compra poderá ser localizada e vinculada à Área do Cliente. Você pode usar o site para gerenciar seus dados, senha, licença, downloads e suporte.</div>
    <ul><li>Plano e situação do acesso</li><li>KEY individual com botão para copiar</li><li>Histórico de compras e pagamentos</li><li>Dispositivo vinculado à licença</li></ul>
   </div>
   <div id="accountAuth">
@@ -399,13 +423,13 @@ body.account-view header .nav{justify-content:space-between}
 </div>
 <div class="trust"><div><b>Checkout Kiwify</b>Os botões de compra levam diretamente ao checkout oficial da Kiwify.</div><div><b>Licença individual</b>Uma ativação por computador.</div><div><b>Confira antes de pagar</b>Revise o plano, o preço, a cobrança e as condições de cancelamento/reembolso exibidas no checkout.</div></div>
 </section>
-<section class="section wrap" id="como-funciona"><div class="section-head"><h2>Comprar é simples</h2><p>Você escolhe o plano e conclui o pagamento com segurança pela Kiwify. Cartão de crédito ou Pix.</p></div><div class="steps"><article class="step"><span class="step-number">01</span><h3>Escolha seu plano</h3><p>Compare o tipo de licença, o valor e a forma de cobrança antes de continuar.</p></article><article class="step"><span class="step-number">02</span><h3>Pague pelo checkout</h3><p>Finalize na Kiwify usando cartão de crédito ou Pix. Não oferecemos boleto nem outras formas de pagamento.</p></article><article class="step"><span class="step-number">03</span><h3>Acesse sua conta</h3><p>Use na Área do Cliente o mesmo e-mail informado na compra para consultar sua licença e as instruções de acesso.</p></article></div><div class="trust"><div><b>Pagamento único</b>Essential e Performance não têm mensalidade.</div><div><b>Assinatura mensal</b>Ultimate: R$ 20,00 por mês, enquanto ativa.</div><div><b>Licença individual</b>Todos os planos são para 1 computador.</div></div></section>
+<section class="section wrap" id="como-funciona"><div class="section-head"><h2>Comprar é simples</h2><p>Você escolhe o plano e conclui o pagamento com segurança pela Kiwify. Cartão de crédito ou Pix.</p></div><div class="steps"><article class="step"><span class="step-number">01</span><h3>Crie sua conta grátis</h3><p>Antes de comprar, abra a opção Minha conta e cadastre-se com seu e-mail. Isso deixa sua Área do Cliente pronta para receber a licença.</p></article><article class="step"><span class="step-number">02</span><h3>Escolha e pague</h3><p>Selecione o plano e finalize na Kiwify com cartão de crédito ou Pix. Use o mesmo e-mail cadastrado no J4N Fix.</p></article><article class="step"><span class="step-number">03</span><h3>Gerencie pelo site</h3><p>Após a confirmação, entre na Área do Cliente para consultar sua licença, baixar o instalador quando disponível, atualizar seus dados e pedir suporte. Se preferir, também pode criar a conta depois da compra usando o mesmo e-mail do checkout.</p></article></div><div class="trust"><div><b>Pagamento único</b>Essential e Performance não têm mensalidade.</div><div><b>Assinatura mensal</b>Ultimate: R$ 20,00 por mês, enquanto ativa.</div><div><b>Licença individual</b>Todos os planos são para 1 computador.</div></div></section>
 
 <section class="section wrap" id="ajuda">
  <div class="section-head"><h2>Comece com o pé direito</h2><p>Um guia rápido para acessar sua compra, proteger sua licença e pedir ajuda se precisar.</p></div>
  <div class="help-grid">
-  <article class="help-card"><span class="help-icon">01</span><h3>Depois da compra</h3><ol><li>Use na Área do Cliente o mesmo e-mail informado no checkout da Kiwify.</li><li>Confirme seu e-mail e entre na conta.</li><li>Aguarde a confirmação do pagamento e a vinculação da licença.</li></ol></article>
-  <article class="help-card"><span class="help-icon">02</span><h3>Baixe e ative</h3><ol><li>Consulte a Área do Cliente para verificar se o instalador está disponível.</li><li>Baixe somente pelo link exibido na sua conta.</li><li>Abra o aplicativo e siga as instruções de ativação da sua KEY.</li></ol></article>
+  <article class="help-card"><span class="help-icon">01</span><h3>Prepare sua conta</h3><ol><li>O recomendado é criar sua conta gratuita no site antes de comprar.</li><li>Use o mesmo e-mail na conta J4N Fix e no checkout da Kiwify.</li><li>Se já comprou, crie a conta depois com o e-mail usado no pagamento.</li></ol></article>
+  <article class="help-card"><span class="help-icon">02</span><h3>Use e gerencie</h3><ol><li>Entre no aplicativo com sua licença e siga as instruções de ativação.</li><li>Use o site para gerenciar perfil, senha, licença e downloads.</li><li>Se precisar de ajuda, abra o suporte no aplicativo ou fale com a equipe pela página de suporte do site.</li></ol></article>
   <article class="help-card"><span class="help-icon">03</span><h3>Proteja sua licença</h3><ol><li>Cada licença é destinada a um computador.</li><li>Não compartilhe, publique ou revenda o instalador nem sua KEY.</li><li>A licença é vinculada a um computador; ativações em outro dispositivo podem ser recusadas.</li><li>Guarde o e-mail da compra e os dados da sua conta.</li></ol></article>
  </div>
  <div class="help-callout"><p><strong>Algo não saiu como esperado?</strong><br>Entre em contato pelo e-mail de suporte e informe o e-mail usado na compra, o plano e descreva o que aconteceu. Nunca envie sua senha, sua KEY completa ou os dados do cartão.</p><p><strong>Prazo estimado:</strong> até 2 dias úteis para uma resposta, podendo variar em períodos de maior demanda.</p><p><strong>Verificação de solicitações:</strong> em casos de não recebimento do instalador ou problemas de ativação, poderemos solicitar informações para confirmar a compra e conferir os dados da conta e da licença antes de realizar qualquer reenvio ou ajuste. A solicitação será analisada e não garante automaticamente a liberação de outro arquivo ou licença.</p><a class="cta" href="mailto:rasta071anjos@gmail.com?subject=Ajuda%20com%20o%20J4N%20Fix">Enviar e-mail ao suporte</a></div>
