@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://rasta071.github.io/j4n-fix-site/sitemap.xml
