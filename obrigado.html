@@ -24,6 +24,7 @@ a,button{font:inherit;font-weight:800;border-radius:10px;padding:13px 18px;curso
 .secondary:hover{border-color:#69bdff;color:#f4f8ff}
 button:disabled{opacity:.55;cursor:wait}
 small{display:block;margin-top:20px;color:#8fa6c2;line-height:1.6}
+.preview-links{display:flex;justify-content:center;gap:9px;flex-wrap:wrap;margin-top:16px;font-size:12px;color:#7f96b0}.preview-links a{padding:0;color:#8fcaff;text-decoration:underline;font-weight:600}.preview-links a:hover{color:#fff}
 .hidden{display:none!important}
 </style>
 </head>
@@ -35,10 +36,11 @@ small{display:block;margin-top:20px;color:#8fa6c2;line-height:1.6}
  <p id="intro">Estamos verificando se a compra aprovada já foi vinculada à sua conta.</p>
  <div class="status" aria-live="polite"><strong id="statusTitle">Conferindo sua compra…</strong><span id="statusText">A confirmação pode levar alguns instantes. Não feche esta página.</span></div>
  <div class="actions">
-  <a class="primary" id="accountLink" href="./#conta">Acessar minha conta</a>
+  <a class="primary" id="accountLink" href="./#conta">Entrar ou criar conta</a>
   <button class="secondary" id="checkAgain" type="button">Verificar novamente</button>
   <a class="secondary" href="./">Voltar ao site</a>
  </div>
+ <nav class="preview-links" aria-label="Prévia dos estados"><a href="?preview=confirmed">Ver prévia de confirmação</a><span>·</span><a href="?preview=error">Ver prévia de erro</a></nav>
  <small>Por segurança, a confirmação exibida aqui depende dos registros de pagamento e licença. Abrir esta página, por si só, não confirma uma compra.</small>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
@@ -49,49 +51,88 @@ small{display:block;margin-top:20px;color:#8fa6c2;line-height:1.6}
  const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
  const $=id=>document.getElementById(id);
  let checking=false;
+
+ function renderState(state, plans=[]){
+  const account=$("accountLink");
+  account.href="./#conta";
+  if(state==="confirmed"){
+   $("mark").textContent="✓";
+   $("heading").textContent="Compra localizada. Obrigado!";
+   $("intro").textContent="Encontramos uma licença vinculada à sua conta J4N Fix.";
+   $("statusTitle").textContent="Compra confirmada no cadastro";
+   $("statusText").textContent="Plano(s): "+(plans.length?plans.join(", "):"J4N Fix")+". Acesse sua Área do Cliente para consultar a KEY, os detalhes da licença e o instalador, quando disponível.";
+   account.textContent="Ver minha licença";
+  }else if(state==="error"){
+   $("mark").textContent="!";
+   $("heading").textContent="Não foi possível verificar a compra";
+   $("intro").textContent="O serviço de consulta não respondeu como esperado.";
+   $("statusTitle").textContent="Erro na verificação";
+   $("statusText").textContent="Sua compra não foi marcada como confirmada. Verifique sua conexão e tente novamente. Se o problema continuar, fale com o suporte oficial.";
+   account.textContent="Entrar ou criar conta";
+  }else if(state==="not-found"){
+   $("mark").textContent="?";
+   $("heading").textContent="Não foi possível confirmar sua compra ainda";
+   $("intro").textContent="Ainda não encontramos uma licença aprovada vinculada a esta conta.";
+   $("statusTitle").textContent="Compra não confirmada";
+   $("statusText").textContent="Não encontramos um pagamento aprovado da Kiwify vinculado a uma licença desta conta. Se você acabou de pagar, aguarde alguns instantes e verifique novamente. Confira se entrou com o mesmo e-mail usado no checkout. A confirmação só aparece depois da validação do pagamento real.";
+   account.textContent="Abrir minha conta";
+  }else if(state==="login"){
+   $("mark").textContent="↗";
+   $("heading").textContent="Só falta acessar sua conta";
+   $("intro").textContent="Precisamos identificar o titular com segurança antes de consultar a compra.";
+   $("statusTitle").textContent="Entre ou crie sua conta";
+   $("statusText").textContent="Use exatamente o mesmo e-mail informado no checkout da Kiwify. Na Área do Cliente, você pode entrar com sua senha ou alternar para criar uma conta grátis.";
+   account.textContent="Entrar ou criar conta";
+  }else{
+   $("mark").textContent="…";
+   $("heading").textContent="Verificando sua compra…";
+   $("intro").textContent="Estamos consultando os registros de pagamento e licença.";
+   $("statusTitle").textContent="Conferindo sua compra…";
+   $("statusText").textContent="A confirmação pode levar alguns instantes. Não feche esta página.";
+   account.textContent="Entrar ou criar conta";
+  }
+ }
+
  async function verify(){
-  if(checking)return;checking=true;$("checkAgain").disabled=true;
-  $("statusTitle").textContent="Conferindo sua compra…";
-  $("statusText").textContent="Consultando os registros seguros de pagamento e licença.";
+  if(checking)return;
+  checking=true;
+  const button=$("checkAgain");
+  button.disabled=true;
+  button.textContent="Verificando…";
+  renderState("loading");
   try{
-   const {data:{session},error:sessionError}=await client.auth.getSession();
+   const {data:authData,error:sessionError}=await client.auth.getSession();
    if(sessionError)throw sessionError;
-   if(!session){
-    $("mark").textContent="↗";
-    $("heading").textContent="Só falta acessar sua conta";
-    $("intro").textContent="A compra pode ter sido aprovada, mas precisamos identificar o titular com segurança.";
-    $("statusTitle").textContent="Entre ou crie sua conta";
-    $("statusText").textContent="Use exatamente o mesmo e-mail informado no checkout da Kiwify. Depois, volte a esta página ou abra Minha conta para consultar a licença.";
-    $("accountLink").textContent="Entrar ou criar conta";
+   if(!authData?.session){
+    renderState("login");
     return;
    }
    const {data,error}=await client.functions.invoke("customer-portal",{method:"GET"});
    if(error)throw error;
-   if(data?.error)throw new Error(data.error);
-   if(data?.purchaseVerified === true){
-    $("mark").textContent="✓";
-    $("heading").textContent="Compra localizada. Obrigado!";
-    $("intro").textContent="Encontramos uma licença vinculada à sua conta J4N Fix.";
-    $("statusTitle").textContent="Compra confirmada no cadastro";
-    const plans=Array.isArray(data.verifiedPlans) && data.verifiedPlans.length ? data.verifiedPlans : ["J4N Fix"];
-    $("statusText").textContent="Plano(s): "+plans.join(", ")+". Acesse sua Área do Cliente para consultar a KEY, os detalhes da licença e o instalador, quando disponível.";
-    $("accountLink").textContent="Ver minha licença";
+   if(!data || data.error)throw new Error(data?.error||"Resposta vazia do portal do cliente");
+   if(data.purchaseVerified===true){
+    const plans=Array.isArray(data.verifiedPlans)?data.verifiedPlans:[];
+    renderState("confirmed",plans);
    }else{
-    $("mark").textContent="…";
-    $("heading").textContent="Não foi possível confirmar sua compra ainda";
-    $("intro").textContent="Ainda não encontramos uma licença aprovada vinculada a esta conta.";
-    $("statusTitle").textContent="Compra não confirmada";
-    $("statusText").textContent="Não encontramos um pagamento aprovado da Kiwify vinculado a uma licença desta conta. Se você acabou de pagar, aguarde alguns instantes e verifique novamente. Confira se entrou com o mesmo e-mail usado no checkout. Esta página só exibirá a confirmação depois de validar o pagamento real.";
-    $("accountLink").textContent="Abrir minha conta";
+    renderState("not-found");
    }
-  }catch(err){
-   $("heading").textContent="Não foi possível verificar a compra";\n   $("statusTitle").textContent="Erro na verificação";
-   $("statusText").textContent="Tente novamente em instantes ou acesse Minha conta. Se o problema continuar, fale com o suporte oficial.";
-   $("mark").textContent="!";
-  }finally{checking=false;$("checkAgain").disabled=false;}
+  }catch(error){
+   console.error("Falha ao verificar compra J4N Fix:",error);
+   renderState("error");
+  }finally{
+   checking=false;
+   button.disabled=false;
+   button.textContent="Verificar novamente";
+  }
  }
+
  $("checkAgain").addEventListener("click",verify);
- verify();
+
+ // Prévia visual: não consulta nem altera pagamentos. A verificação real continua no botão.
+ const preview=new URLSearchParams(window.location.search).get("preview");
+ if(preview==="confirmed")renderState("confirmed",["Ultimate"]);
+ else if(preview==="error")renderState("error");
+ else verify();
 })();
 </script>
 </body></html>
