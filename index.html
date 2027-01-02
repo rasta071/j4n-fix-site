@@ -595,6 +595,12 @@ body::after{background:radial-gradient(ellipse at 72% 18%,#39e68126 0,transparen
    if(data?.error){$("accountContent").innerHTML='<div class="account-empty">'+esc(data.error)+'</div>';return;}
    const licenses=data.licenses||[];
    const payments=data.payments||[];
+   const subscriptions=data.subscriptions||[];
+   // Uma licença Ultimate permanente concedida manualmente pela administração é um presente especial.
+   for(const item of licenses){
+     const subscription=subscriptions.find(entry=>entry.id===item.subscriptionId);
+     item.giftedPermanent=String(item.plan||"").toLowerCase()==="ultimate"&&item.permanent===true&&subscription?.provider==="manual_test";
+   }
    let out=ultimateCountdownMarkup(licenses);
    if(!data.hasPurchases){
      out=ultimateCountdownMarkup(licenses)+'<div class="account-empty">'+esc(data.message||"Nenhuma compra aprovada encontrada para este e-mail.")+'<br><br>Quando comprar pela Kiwify, use este mesmo e-mail para vincular a compra à sua conta. Depois da confirmação do pagamento, entre novamente nesta área para consultar sua KEY e baixar o instalador J4N Fix (.exe).<br><br><a class="cta" href="#planos">Escolher meu plano</a></div>';
@@ -798,6 +804,10 @@ body::after{background:radial-gradient(ellipse at 72% 18%,#39e68126 0,transparen
  function ultimateCountdownMarkup(licenses){
    const ultimate=licenses.filter(item=>String(item.plan||"").toLowerCase()==="ultimate");
    if(!ultimate.length) return '';
+   const gifted=ultimate.find(item=>item.giftedPermanent===true&&item.status==="active");
+   if(gifted){
+     return '<section class="countdown-tool" aria-label="Presente especial: Ultimate permanente"><div class="countdown-head"><div><span class="eyebrow"><i class="dot"></i> PRESENTE ESPECIAL</span><h3 style="margin-top:10px">Parabéns! Você ganhou o Ultimate permanente.</h3><p>Um benefício especial concedido diretamente pela administração do J4N Fix.</p></div><span class="eyebrow">✦ Sem prazo</span></div><p class="countdown-note">Você recebeu acesso permanente ao plano Ultimate, sem mensalidade e sem data de expiração. Esse presente foi liberado especialmente para você. Aproveite todos os recursos!</p></section>';
+   }
    const eligible=ultimate.map(item=>({item,target:new Date(item.currentPeriodEnd||item.expiresAt||0).getTime()}))
      .filter(entry=>entry.item.status==="active"&&Number.isFinite(entry.target)&&entry.target>Date.now())
      .sort((a,b)=>b.target-a.target)[0];
