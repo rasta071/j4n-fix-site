@@ -9,7 +9,7 @@
 :root{color-scheme:dark;--bg:#070b12;--panel:#0e1725;--line:#263d58;--blue:#38a8ff;--text:#f2f7ff;--muted:#91a7c0}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#102b48 0,transparent 48%),var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif}
 .wrap{width:min(1100px,calc(100% - 32px));margin:auto}header{border-bottom:1px solid #1b2d43;background:#080e18eF;position:sticky;top:0;z-index:2;backdrop-filter:blur(12px)}
-.nav{height:68px;display:flex;align-items:center;justify-content:space-between;gap:12px}.brand{font-size:21px;font-weight:900;letter-spacing:-.05em}.brand span{color:var(--blue)}a{color:#a8d9ff;text-decoration:none}
+.nav{height:68px;display:flex;align-items:center;justify-content:space-between;gap:12px}.brand{font-size:21px;font-weight:900;letter-spacing:-.05em}.brand span{color:var(--blue)}.nav-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}a{color:#a8d9ff;text-decoration:none}
 button,select,textarea{font:inherit}.btn{border:1px solid #315477;background:#10243a;color:#e5f3ff;border-radius:9px;padding:10px 14px;cursor:pointer}.btn.primary{background:#1689e8;border-color:#1689e8;color:white;font-weight:800}.btn:disabled{opacity:.5;cursor:wait}
 main{padding:34px 0 70px}.intro h1{font-size:clamp(28px,5vw,42px);margin:0 0 8px;letter-spacing:-.04em}.intro p{color:var(--muted);margin:0 0 22px;line-height:1.6}
 .notice{border:1px solid var(--line);background:var(--panel);padding:20px;border-radius:14px;color:var(--muted);line-height:1.6}
@@ -26,13 +26,29 @@ main{padding:34px 0 70px}.intro h1{font-size:clamp(28px,5vw,42px);margin:0 0 8px
 </style>
 </head>
 <body>
-<header><div class="wrap nav"><a class="brand" href="./">J4N <span>FIX</span> · SUPORTE</a><button class="btn" id="logout">Sair</button></div></header>
+<header><div class="wrap nav"><a class="brand" href="./">J4N <span>FIX</span> · ADM</a><div class="nav-actions"><button class="btn" id="openKeygen" type="button">Gerar KEY</button><button class="btn" id="openSupport" type="button" hidden>Suporte</button><button class="btn" id="logout">Sair</button></div></div></header>
 <main class="wrap">
 <section class="intro"><h1>Central de atendimento</h1><p>Caixa de entrada privada para analisar sugestões, responder clientes e atualizar o andamento de cada solicitação.</p></section>
 <div id="state" class="notice">Verificando acesso administrativo...</div>
 <section id="workspace" hidden>
 <div class="toolbar"><span class="count" id="count"></span><button class="btn" id="refresh">Atualizar caixa de entrada</button></div>
 <div class="inbox" id="inbox"></div>
+</section>
+<section id="keygenWorkspace" hidden>
+ <div class="toolbar"><div><h2 style="margin:0 0 5px">Gerar KEY de presente</h2><span class="count">Ultimate permanente · sem mensalidade · sem expiração · 1 computador por KEY</span></div><button class="btn" id="backSupport" type="button">Voltar ao suporte</button></div>
+ <article class="ticket">
+  <div><h2 style="margin:0 0 6px">Autorização obrigatória</h2><p class="meta">Esta ferramenta só libera a geração com um código aleatório emitido pelo responsável. Sem código válido, expirado ou com saldo esgotado, nenhuma KEY será criada.</p></div>
+  <form id="keygenForm" class="inbox" style="gap:12px">
+   <label class="meta">Código de autorização<input id="keygenCode" type="password" required minlength="20" maxlength="100" autocomplete="off" autocapitalize="characters" placeholder="Cole aqui o código emitido para esta operação" style="display:block;width:100%;margin-top:6px;background:#070d16;border:1px solid #29415d;border-radius:9px;padding:12px;color:var(--text)"></label>
+   <label class="meta">E-mail do presenteado<input id="keygenEmail" type="email" required maxlength="254" autocomplete="email" placeholder="cliente@email.com" style="display:block;width:100%;margin-top:6px;background:#070d16;border:1px solid #29415d;border-radius:9px;padding:12px;color:var(--text)"></label>
+   <label class="meta">Nome do presenteado (opcional)<input id="keygenName" type="text" maxlength="120" autocomplete="name" placeholder="Nome da pessoa" style="display:block;width:100%;margin-top:6px;background:#070d16;border:1px solid #29415d;border-radius:9px;padding:12px;color:var(--text)"></label>
+   <label class="meta">Quantidade de KEYs<select id="keygenQuantity" style="display:block;width:100%;max-width:220px;margin-top:6px;background:#080f19;border:1px solid #315477;color:var(--text);border-radius:8px;padding:11px"><option value="1">1 KEY</option><option value="2">2 KEYs</option><option value="3">3 KEYs</option><option value="4">4 KEYs</option><option value="5">5 KEYs</option><option value="6">6 KEYs</option><option value="7">7 KEYs</option><option value="8">8 KEYs</option><option value="9">9 KEYs</option><option value="10">10 KEYs</option></select></label>
+   <p class="meta" style="margin:0">Todas as KEYs geradas nesta operação serão Ultimate permanentes e ficarão vinculadas ao e-mail informado. Cada KEY permite 1 computador. A geração não registra compra nem pagamento na Kiwify.</p>
+   <button class="btn primary" id="keygenSubmit" type="submit">Validar código e gerar KEY</button>
+   <p class="feedback" id="keygenFeedback" role="status" aria-live="polite"></p>
+  </form>
+  <div id="keygenResults" hidden></div>
+ </article>
 </section>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
@@ -85,6 +101,52 @@ main{padding:34px 0 70px}.intro h1{font-size:clamp(28px,5vw,42px);margin:0 0 8px
      if(error)await load();
    }));
  }
+ function showView(view){
+   const keygen=view==="keygen";
+   $("workspace").hidden=keygen;
+   $("keygenWorkspace").hidden=!keygen;
+   $("openKeygen").hidden=keygen;
+   $("openSupport").hidden=!keygen;
+   if(keygen)$("keygenCode").focus();
+ }
+ $("openKeygen").addEventListener("click",()=>showView("keygen"));
+ $("openSupport").addEventListener("click",()=>showView("support"));
+ $("backSupport").addEventListener("click",()=>showView("support"));
+ $("keygenForm").addEventListener("submit",async(event)=>{
+   event.preventDefault();
+   const button=$("keygenSubmit"),feedback=$("keygenFeedback"),results=$("keygenResults");
+   const payload={
+     code:$("keygenCode").value.trim().toUpperCase(),
+     email:$("keygenEmail").value.trim(),
+     full_name:$("keygenName").value.trim(),
+     quantity:Number($("keygenQuantity").value)
+   };
+   button.disabled=true;button.textContent="Validando autorização...";
+   feedback.textContent="";results.hidden=true;results.innerHTML="";
+   try{
+     const {data,error}=await db.functions.invoke("admin-gift-keys",{body:payload});
+     if(error){
+       let detail=error.message||"Não foi possível gerar as KEYs.";
+       try{const body=await error.context.json();if(body?.error)detail=body.error;}catch{}
+       throw new Error(detail);
+     }
+     if(!data?.success||!Array.isArray(data.keys)||data.keys.length!==payload.quantity)throw new Error(data?.error||"O servidor não confirmou a geração das KEYs.");
+     const issued=data.keys;
+     results.innerHTML='<div class="original" style="margin-top:12px"><b>Presente liberado</b><p>'+issued.length+' KEY(s) Ultimate permanente(s) gerada(s) para '+esc(data.recipient_email||payload.email)+'. Saldo restante do código: '+(data.remaining_keys??"—")+'. Copie e entregue as KEYs com segurança.</p></div><div class="thread" style="margin-top:12px">'+issued.map((key,i)=>'<div class="msg admin" style="max-width:100%;width:100%"><b>KEY '+(i+1)+'</b><p style="font-family:ui-monospace,monospace;font-size:14px;letter-spacing:.04em">'+esc(key)+'</p><button class="btn" type="button" data-copy-key="'+i+'">Copiar KEY</button></div>').join("")+'</div><button class="btn primary" type="button" id="copyAllGiftKeys" style="margin-top:12px">Copiar todas as KEYs</button>';
+     results.hidden=false;
+     results.querySelectorAll("[data-copy-key]").forEach(copyButton=>copyButton.addEventListener("click",async()=>{
+       const key=issued[Number(copyButton.dataset.copyKey)];
+       try{await navigator.clipboard.writeText(key);copyButton.textContent="Copiada!";}catch{feedback.textContent="Não foi possível copiar automaticamente. Selecione a KEY e copie manualmente.";}
+     }));
+     $("copyAllGiftKeys").addEventListener("click",async()=>{
+       try{await navigator.clipboard.writeText(issued.join("\\n"));$("copyAllGiftKeys").textContent="Todas copiadas!";}catch{feedback.textContent="Não foi possível copiar automaticamente. Copie cada KEY individualmente.";}
+     });
+     $("keygenCode").value="";
+     feedback.textContent="Autorização consumida. A geração foi concluída.";
+   }catch(error){
+     feedback.textContent=error.message||"Falha ao gerar KEYs.";
+   }finally{button.disabled=false;button.textContent="Validar código e gerar KEY";}
+ });
  $("refresh").addEventListener("click",load);
  $("logout").addEventListener("click",async()=>{await db.auth.signOut();location.href="./";});
  init().catch(error=>{$("state").hidden=false;$("state").textContent="Erro ao iniciar o suporte: "+(error.message||"tente novamente.");});
