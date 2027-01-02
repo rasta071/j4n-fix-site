@@ -110,7 +110,7 @@ main{padding:34px 0 70px}.intro h1{font-size:clamp(28px,5vw,42px);margin:0 0 8px
    const {data,error}=await db.functions.invoke("admin-gift-key-history",{method:"GET"});
    if(error||!data?.items){target.innerHTML='<div class="notice">Não foi possível carregar o histórico administrativo.</div>';return;}
    if(!data.items.length){target.innerHTML='<div class="notice">Nenhuma KEY gerada por este sistema ainda.</div>';return;}
-   target.innerHTML=data.items.map(item=>'<article class="ticket" style="padding:12px"><div class="ticket-head"><div><b>KEY permanente</b><div class="meta">Registro: '+esc(String(item.id).slice(0,8))+'…</div></div><span class="tag">'+esc(item.status)+'</span></div><div class="meta">Gerada: '+date(item.created_at)+(item.redeemed_at?' · Resgatada: '+date(item.redeemed_at):' · Aguardando resgate')+'</div></article>').join("");
+   target.innerHTML=data.items.map(item=>'<article class="ticket" style="padding:12px"><div class="ticket-head"><div><b>KEY permanente</b><div class="meta">Registro: '+esc(String(item.id).slice(0,8))+'…</div></div><span class="tag">'+esc(item.status)+'</span></div><div class="meta">Gerada: '+date(item.created_at)+(item.redeemed_at?' · Resgatada: '+date(item.redeemed_at)+'<br>Resgatada por: <strong>'+esc(item.redeemed_by||"Conta resgatante")+'</strong>':' · Aguardando resgate')+'</div></article>').join("");
  }
  function showView(view){
    const keygen=view==="keygen";
