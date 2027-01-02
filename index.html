@@ -378,6 +378,36 @@ body::after{background:radial-gradient(ellipse at 72% 18%,#39e68126 0,transparen
 .account-support-inline p{width:100%;margin:0;color:var(--muted);line-height:1.6}
 @media(max-width:560px){.support-actions,.account-support-inline{align-items:stretch;flex-direction:column}.support-actions a,.account-support-inline a{width:100%;text-align:center}}
 
+
+/* Central de sugestões e conversas — identidade azul/preto do J4N Fix */
+.suggestion-panel{border-color:#233d59;background:linear-gradient(145deg,#0c1522,#080e18)}
+.suggestion-panel h4{color:#f3f8ff}
+.suggestion-form input,.suggestion-form select,.suggestion-form textarea{background:#070d16;border-color:#29415d;color:#f3f8ff}
+.suggestion-form input:focus,.suggestion-form select:focus,.suggestion-form textarea:focus{outline:2px solid #38a8ff;outline-offset:1px}
+.suggestion-panel .cta{background:#1689e8;color:#fff}
+.suggestion-list-head,.suggestion-thread-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.suggestion-list-head{color:#e8f3ff;font-size:14px;margin:8px 0}
+.suggestion-refresh{border:1px solid #315477;background:#0c1c2e;color:#bfe3ff;border-radius:8px;padding:8px 12px;cursor:pointer}
+.suggestion-thread{border:1px solid #29415d;background:linear-gradient(150deg,#0c1726,#080e17);border-radius:13px;padding:15px;display:grid;gap:10px}
+.suggestion-thread-top strong{font-size:14px;color:#f4f8ff}
+.suggestion-status{border:1px solid #315477;border-radius:99px;padding:5px 9px;color:#9bd3ff;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.05em}
+.suggestion-category{margin:0;color:#8ea8c2;font-size:11px}
+.suggestion-original{padding:12px;border-left:2px solid #38a8ff;background:#0b1b2c;border-radius:0 9px 9px 0}
+.suggestion-original>span,.suggestion-message>span{color:#82b9e8;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.06em}
+.suggestion-original p,.suggestion-message p{margin:6px 0 0;color:#dce9f7;font-size:13px;line-height:1.6;overflow-wrap:anywhere}
+.suggestion-messages{display:grid;gap:8px}
+.suggestion-message{max-width:94%;padding:11px 12px;border-radius:11px;background:#101d2d;border:1px solid #263d58}
+.suggestion-message.from-support{justify-self:start;border-color:#2366a0;background:#0b2138}
+.suggestion-message.from-customer{justify-self:end;background:#101a28}
+.suggestion-message.from-support>span{color:#64baff}
+.suggestion-no-reply{margin:0;color:#8198b0;font-size:12px;line-height:1.5;padding:7px 2px}
+.suggestion-reply-form{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:end}
+.suggestion-reply-form textarea{min-height:64px;resize:vertical;background:#070d16;border:1px solid #29415d;border-radius:9px;padding:10px;color:#f3f8ff;font:inherit}
+.suggestion-reply-form .cta{background:#1689e8;color:#fff;border:0;cursor:pointer;min-height:42px}
+.suggestion-reply-form button:disabled{opacity:.55;cursor:wait}
+.suggestion-reply-feedback{grid-column:1/-1;color:#ffb3b3;font-size:11px}
+@media(max-width:560px){.suggestion-reply-form{grid-template-columns:1fr}.suggestion-reply-form .cta{width:100%}.suggestion-message{max-width:100%}}
+
 </style>
   <meta name="google-site-verification" content="QSCRgP0j49eLAZWQL4KR6r7pL720dTsBUhAObSXVYJw" />
 </head>
@@ -449,7 +479,7 @@ body::after{background:radial-gradient(ellipse at 72% 18%,#39e68126 0,transparen
    <div class="account-support-inline"><strong>Precisa de ajuda com sua conta ou licença?</strong><p>Fale com o suporte oficial. Não envie sua senha ou sua KEY completa.</p><a class="cta" href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=rasta071anjos@gmail.com&amp;su=Suporte%20J4N%20Fix" target="_blank" rel="noopener noreferrer">Falar com suporte</a><a class="secondary" href="mailto:rasta071anjos@gmail.com?subject=Suporte%20J4N%20Fix">Usar outro aplicativo de e-mail</a></div>
    <section class="suggestion-panel">
     <h4>Enviar uma sugestão</h4>
-    <p>Compartilhe ideias, melhorias, bugs ou dúvidas. Sua mensagem será privada e enviada para análise da equipe J4N Fix.</p>
+    <p>Envie ideias, melhorias, bugs ou dúvidas. Acompanhe o andamento e converse com o suporte diretamente por aqui, dentro da sua conta.</p>
     <form class="suggestion-form" id="suggestionForm">
      <label>Tipo de mensagem<select id="suggestionCategory" required><option value="ideia">Ideia</option><option value="melhoria">Melhoria</option><option value="bug">Reportar um bug</option><option value="duvida">Dúvida</option><option value="outro">Outro</option></select></label>
      <label>Título<input id="suggestionTitle" maxlength="120" minlength="4" required placeholder="Ex.: Adicionar novo perfil gamer"></label>
@@ -684,11 +714,34 @@ body::after{background:radial-gradient(ellipse at 72% 18%,#39e68126 0,transparen
  async function loadSuggestions(){
    const {data:{session}}=await client.auth.getSession();
    if(!session)return;
+   const list=$("suggestionList");
+   list.innerHTML='<p class="account-muted">Carregando suas conversas...</p>';
    const {data,error}=await client.from("customer_portal_suggestions")
      .select("id,category,title,description,status,created_at")
      .eq("user_id",session.user.id).order("created_at",{ascending:false}).limit(10);
-   if(error){$("suggestionList").innerHTML='<p class="account-muted">Não foi possível carregar suas sugestões.</p>';return;}
-   $("suggestionList").innerHTML=data.length?'<p class="account-muted">Suas últimas sugestões:</p>'+data.map(item=>'<article class="suggestion-item"><strong>'+esc(item.title)+' · '+esc(({received:"Recebida",reviewing:"Em análise",planned:"Planejada",implemented:"Implementada",declined:"Não aprovada"})[item.status]||item.status)+'</strong><p>'+esc(item.description)+'<br>'+fmtDate(item.created_at)+'</p></article>').join(""):'<p class="account-muted">Você ainda não enviou sugestões.</p>';
+   if(error){list.innerHTML='<p class="account-muted">Não foi possível carregar suas sugestões. Atualize a página e tente novamente.</p>';return;}
+   if(!data?.length){list.innerHTML='<p class="account-muted">Você ainda não enviou sugestões. Quando enviar, o histórico e as respostas do suporte aparecerão aqui.</p>';return;}
+   const ids=data.map(item=>item.id);
+   const {data:messages,error:messageError}=await client.from("customer_portal_suggestion_messages")
+     .select("id,suggestion_id,author_id,sender_role,message,created_at")
+     .in("suggestion_id",ids).order("created_at",{ascending:true});
+   if(messageError){list.innerHTML='<p class="account-muted">Suas sugestões foram carregadas, mas não foi possível abrir as conversas. Tente novamente.</p>';return;}
+   const statusNames={received:"Recebida",reviewing:"Em análise",planned:"Planejada",implemented:"Implementada",declined:"Não aprovada"};
+   list.innerHTML='<div class="suggestion-list-head"><strong>Suas sugestões e conversas</strong><button type="button" class="suggestion-refresh" id="refreshSuggestions">Atualizar</button></div>'+data.map(item=>{
+     const thread=(messages||[]).filter(m=>m.suggestion_id===item.id);
+     return '<article class="suggestion-thread"><div class="suggestion-thread-top"><strong>'+esc(item.title)+'</strong><span class="suggestion-status">'+esc(statusNames[item.status]||item.status)+'</span></div><p class="suggestion-category">'+esc(({ideia:"Ideia",melhoria:"Melhoria",bug:"Bug",duvida:"Dúvida",outro:"Outro"})[item.category]||item.category)+' · Enviada em '+fmtDate(item.created_at)+'</p><div class="suggestion-original"><span>Você enviou</span><p>'+esc(item.description)+'</p></div><div class="suggestion-messages">'+(thread.length?thread.map(m=>'<div class="suggestion-message '+(m.sender_role==="admin"?"from-support":"from-customer")+'"><span>'+(m.sender_role==="admin"?"Suporte J4N Fix":"Você")+' · '+fmtDate(m.created_at)+'</span><p>'+esc(m.message).replace(/\n/g,"<br>")+'</p></div>').join(""):'<p class="suggestion-no-reply">Ainda não há resposta do suporte. Assim que houver uma atualização, ela aparecerá nesta conversa.</p>')+'</div><form class="suggestion-reply-form" data-suggestion-id="'+esc(item.id)+'"><textarea maxlength="5000" minlength="1" required placeholder="Escreva uma mensagem para o suporte..."></textarea><button class="cta" type="submit">Enviar mensagem</button><span class="suggestion-reply-feedback" aria-live="polite"></span></form></article>';
+   }).join("");
+   $("refreshSuggestions")?.addEventListener("click",loadSuggestions);
+   list.querySelectorAll(".suggestion-reply-form").forEach(form=>form.addEventListener("submit",async event=>{
+     event.preventDefault();
+     const textarea=form.querySelector("textarea"),button=form.querySelector("button"),feedback=form.querySelector(".suggestion-reply-feedback");
+     const value=textarea.value.trim();if(!value)return;
+     button.disabled=true;button.textContent="Enviando...";
+     const {error:sendError}=await client.from("customer_portal_suggestion_messages").insert({suggestion_id:form.dataset.suggestionId,author_id:session.user.id,sender_role:"customer",message:value});
+     button.disabled=false;button.textContent="Enviar mensagem";
+     if(sendError){feedback.textContent="Não foi possível enviar. Tente novamente.";return;}
+     await loadSuggestions();
+   }));
  }
  $("suggestionForm").addEventListener("submit",async(event)=>{
    event.preventDefault();
@@ -705,7 +758,7 @@ body::after{background:radial-gradient(ellipse at 72% 18%,#39e68126 0,transparen
    const {error}=await client.from("customer_portal_suggestions").insert(payload);
    button.disabled=false;button.textContent="Enviar sugestão";
    if(error){$("suggestionMessage").textContent="Não foi possível enviar. Tente novamente.";return;}
-   $("suggestionMessage").textContent="Sugestão enviada! Obrigado por ajudar a melhorar o J4N Fix.";
+   $("suggestionMessage").textContent="Sugestão registrada! Você pode acompanhar e conversar com o suporte logo abaixo.";
    $("suggestionForm").reset();await loadSuggestions();
  });
 
