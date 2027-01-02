@@ -35,15 +35,13 @@ main{padding:34px 0 70px}.intro h1{font-size:clamp(28px,5vw,42px);margin:0 0 8px
 <div class="inbox" id="inbox"></div>
 </section>
 <section id="keygenWorkspace" hidden>
- <div class="toolbar"><div><h2 style="margin:0 0 5px">Gerar KEY de presente</h2><span class="count">Ultimate permanente · sem mensalidade · sem expiração · 1 computador por KEY</span></div><button class="btn" id="backSupport" type="button">Voltar ao suporte</button></div>
+ <div class="toolbar"><div><h2 style="margin:0 0 5px">Gerar KEY permanente</h2><span class="count">Ultimate permanente · resgate único · vínculo com a conta de quem resgatar · 1 computador por KEY</span></div><button class="btn" id="backSupport" type="button">Voltar ao suporte</button></div>
  <article class="ticket">
   <div><h2 style="margin:0 0 6px">Autorização obrigatória</h2><p class="meta">Esta ferramenta só libera a geração com um código aleatório emitido pelo responsável. Sem código válido, expirado ou com saldo esgotado, nenhuma KEY será criada.</p></div>
   <form id="keygenForm" class="inbox" style="gap:12px">
    <label class="meta">Código de autorização<input id="keygenCode" type="password" required minlength="20" maxlength="100" autocomplete="off" autocapitalize="characters" placeholder="Cole aqui o código emitido para esta operação" style="display:block;width:100%;margin-top:6px;background:#070d16;border:1px solid #29415d;border-radius:9px;padding:12px;color:var(--text)"></label>
-   <label class="meta">E-mail do presenteado<input id="keygenEmail" type="email" required maxlength="254" autocomplete="email" placeholder="cliente@email.com" style="display:block;width:100%;margin-top:6px;background:#070d16;border:1px solid #29415d;border-radius:9px;padding:12px;color:var(--text)"></label>
-   <label class="meta">Nome do presenteado (opcional)<input id="keygenName" type="text" maxlength="120" autocomplete="name" placeholder="Nome da pessoa" style="display:block;width:100%;margin-top:6px;background:#070d16;border:1px solid #29415d;border-radius:9px;padding:12px;color:var(--text)"></label>
    <label class="meta">Quantidade de KEYs<select id="keygenQuantity" style="display:block;width:100%;max-width:220px;margin-top:6px;background:#080f19;border:1px solid #315477;color:var(--text);border-radius:8px;padding:11px"><option value="1">1 KEY</option><option value="2">2 KEYs</option><option value="3">3 KEYs</option><option value="4">4 KEYs</option><option value="5">5 KEYs</option><option value="6">6 KEYs</option><option value="7">7 KEYs</option><option value="8">8 KEYs</option><option value="9">9 KEYs</option><option value="10">10 KEYs</option></select></label>
-   <p class="meta" style="margin:0">Todas as KEYs geradas nesta operação serão Ultimate permanentes e ficarão vinculadas ao e-mail informado. Cada KEY permite 1 computador. A geração não registra compra nem pagamento na Kiwify.</p>
+   <p class="meta" style="margin:0">As KEYs ficam sem e-mail e sem conta vinculada até o resgate. Quem receber cria uma conta ou entra na própria conta, confirma o e-mail e resgata o código. A primeira conta que concluir o resgate fica vinculada à KEY. Cada código só pode ser usado uma vez e libera 1 computador. Isso não registra compra na Kiwify.</p>
    <button class="btn primary" id="keygenSubmit" type="submit">Validar código e gerar KEY</button>
    <p class="feedback" id="keygenFeedback" role="status" aria-live="polite"></p>
   </form>
@@ -109,12 +107,10 @@ main{padding:34px 0 70px}.intro h1{font-size:clamp(28px,5vw,42px);margin:0 0 8px
  async function loadGiftHistory(){
    const target=$("giftHistory");
    target.innerHTML='<div class="notice">Carregando histórico...</div>';
-   const {data,error}=await db.from("admin_gift_key_audit")
-     .select("id,license_id,recipient_email,created_at")
-     .order("created_at",{ascending:false}).limit(30);
-   if(error){target.innerHTML='<div class="notice">Não foi possível carregar o histórico administrativo.</div>';return;}
-   if(!data?.length){target.innerHTML='<div class="notice">Nenhum presente emitido por este gerador ainda.</div>';return;}
-   target.innerHTML=data.map(item=>'<article class="ticket" style="padding:12px"><div class="ticket-head"><div><b>'+esc(item.recipient_email)+'</b><div class="meta">KEY ID: '+esc(String(item.license_id).slice(0,8))+'…</div></div><span class="meta">'+date(item.created_at)+'</span></div></article>').join("");
+   const {data,error}=await db.functions.invoke("admin-gift-key-history",{method:"GET"});
+   if(error||!data?.items){target.innerHTML='<div class="notice">Não foi possível carregar o histórico administrativo.</div>';return;}
+   if(!data.items.length){target.innerHTML='<div class="notice">Nenhuma KEY gerada por este sistema ainda.</div>';return;}
+   target.innerHTML=data.items.map(item=>'<article class="ticket" style="padding:12px"><div class="ticket-head"><div><b>KEY permanente</b><div class="meta">Registro: '+esc(String(item.id).slice(0,8))+'…</div></div><span class="tag">'+esc(item.status)+'</span></div><div class="meta">Gerada: '+date(item.created_at)+(item.redeemed_at?' · Resgatada: '+date(item.redeemed_at):' · Aguardando resgate')+'</div></article>').join("");
  }
  function showView(view){
    const keygen=view==="keygen";
@@ -133,8 +129,6 @@ main{padding:34px 0 70px}.intro h1{font-size:clamp(28px,5vw,42px);margin:0 0 8px
    const button=$("keygenSubmit"),feedback=$("keygenFeedback"),results=$("keygenResults");
    const payload={
      code:$("keygenCode").value.trim().toUpperCase(),
-     email:$("keygenEmail").value.trim(),
-     full_name:$("keygenName").value.trim(),
      quantity:Number($("keygenQuantity").value)
    };
    button.disabled=true;button.textContent="Validando autorização...";
@@ -148,7 +142,7 @@ main{padding:34px 0 70px}.intro h1{font-size:clamp(28px,5vw,42px);margin:0 0 8px
      }
      if(!data?.success||!Array.isArray(data.keys)||data.keys.length!==payload.quantity)throw new Error(data?.error||"O servidor não confirmou a geração das KEYs.");
      const issued=data.keys;
-     results.innerHTML='<div class="original" style="margin-top:12px"><b>Presente liberado</b><p>'+issued.length+' KEY(s) Ultimate permanente(s) gerada(s) para '+esc(data.recipient_email||payload.email)+'. Saldo restante do código: '+(data.remaining_keys??"—")+'. Copie e entregue as KEYs com segurança.</p></div><div class="thread" style="margin-top:12px">'+issued.map((key,i)=>'<div class="msg admin" style="max-width:100%;width:100%"><b>KEY '+(i+1)+'</b><p style="font-family:ui-monospace,monospace;font-size:14px;letter-spacing:.04em">'+esc(key)+'</p><button class="btn" type="button" data-copy-key="'+i+'">Copiar KEY</button></div>').join("")+'</div><button class="btn primary" type="button" id="copyAllGiftKeys" style="margin-top:12px">Copiar todas as KEYs</button>';
+     results.innerHTML='<div class="original" style="margin-top:12px"><b>Presente liberado</b><p>'+issued.length+' KEY(s) Ultimate permanente(s) foram geradas sem vínculo com e-mail. A primeira pessoa que resgatar cada código em uma conta confirmada ficará vinculada à licença. Saldo restante do código de autorização: '+(data.remaining_keys??"—")+'. Copie e entregue as KEYs com segurança.</p></div><div class="thread" style="margin-top:12px">'+issued.map((key,i)=>'<div class="msg admin" style="max-width:100%;width:100%"><b>KEY '+(i+1)+'</b><p style="font-family:ui-monospace,monospace;font-size:14px;letter-spacing:.04em">'+esc(key)+'</p><button class="btn" type="button" data-copy-key="'+i+'">Copiar KEY</button></div>').join("")+'</div><button class="btn primary" type="button" id="copyAllGiftKeys" style="margin-top:12px">Copiar todas as KEYs</button>';
      results.hidden=false;
      results.querySelectorAll("[data-copy-key]").forEach(copyButton=>copyButton.addEventListener("click",async()=>{
        const key=issued[Number(copyButton.dataset.copyKey)];
