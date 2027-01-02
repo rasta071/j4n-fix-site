@@ -461,6 +461,16 @@ body::after{background:radial-gradient(ellipse at 72% 18%,#38a8ff26 0,transparen
     <button class="account-switch" type="button" id="accountForgot" style="justify-self:start">Esqueci minha senha</button>
     <button class="account-switch" type="button" id="accountResend" style="justify-self:start" hidden>Reenviar confirmação de e-mail</button>
    </form>
+   <section class="account-form account-recovery" id="accountRecovery" hidden aria-labelledby="recoveryTitle">
+    <h3 id="recoveryTitle" style="margin:0 0 5px;font-size:22px">Criar uma nova senha</h3>
+    <p class="account-muted">Defina uma nova senha para recuperar o acesso à sua conta.</p>
+    <form id="accountRecoveryForm" class="account-form">
+     <label>Nova senha<input id="recoveryPassword" type="password" autocomplete="new-password" minlength="8" required placeholder="Mínimo de 8 caracteres"></label>
+     <label>Confirmar nova senha<input id="recoveryPasswordConfirm" type="password" autocomplete="new-password" minlength="8" required placeholder="Digite a nova senha novamente"></label>
+     <button class="cta" id="recoverySubmit" type="submit">Salvar nova senha</button>
+     <p class="account-message" id="recoveryMessage" aria-live="polite"></p>
+    </form>
+   </section>
   </div>
   <div class="account-dashboard" id="accountDashboard" hidden>
    <div class="account-top"><div><h3>Minha conta</h3><p id="accountEmailDisplay"></p></div><div class="account-top-actions"><a class="account-admin-link" id="accountAdminLink" href="./admin-suporte.html" hidden>⚙ Painel ADM</a><button class="account-logout" id="accountLogout" type="button">Sair da conta</button></div></div>
@@ -851,11 +861,51 @@ body::after{background:radial-gradient(ellipse at 72% 18%,#38a8ff26 0,transparen
  $("accountForgot").addEventListener("click",async()=>{
    const email=$("accountEmail").value.trim().toLowerCase();
    if(!email){message("Informe seu e-mail primeiro.",true);return;}
-   const {error}=await client.auth.resetPasswordForEmail(email,{redirectTo:AUTH_RETURN_URL});
+   const {error}=await client.auth.resetPasswordForEmail(email,{redirectTo:ACCOUNT_RETURN_URL});
    message(error?friendlyAuthError(error):"Se o e-mail estiver cadastrado, você receberá as instruções de recuperação.",Boolean(error));
  });
  $("accountLogout").addEventListener("click",async()=>{await client.auth.signOut();showDashboard(false);$("accountPassword").value="";message("Você saiu da conta.");});
- client.auth.onAuthStateChange((event,session)=>{if(event==="SIGNED_IN"&&session){setTimeout(()=>{location.hash="conta";loadAccount();},0);}if(event==="SIGNED_OUT")showDashboard(false);});
+ client.auth.onAuthStateChange((event,session)=>{
+   if(event==="PASSWORD_RECOVERY"){
+     showDashboard(false);
+     $("accountForm").hidden=true;
+     $("accountRecovery").hidden=false;
+     location.hash="conta";
+     $("recoveryPassword").focus();
+     return;
+   }
+   if(event==="SIGNED_IN"&&session){
+     $("accountRecovery").hidden=true;
+     $("accountForm").hidden=false;
+     setTimeout(()=>{location.hash="conta";loadAccount();},0);
+   }
+   if(event==="SIGNED_OUT")showDashboard(false);
+ });
+ $("accountRecoveryForm").addEventListener("submit",async(event)=>{
+   event.preventDefault();
+   const button=$("recoverySubmit"),feedback=$("recoveryMessage");
+   const password=$("recoveryPassword").value;
+   const confirmation=$("recoveryPasswordConfirm").value;
+   if(password.length<8){feedback.textContent="A nova senha precisa ter pelo menos 8 caracteres.";return;}
+   if(password!==confirmation){feedback.textContent="A confirmação não corresponde à nova senha.";return;}
+   button.disabled=true;button.textContent="Verificando...";
+   try{
+     const compromised=await checkPasswordAgainstBreaches(password);
+     if(compromised)throw new Error("PASSWORD_COMPROMISED");
+     const {error}=await client.auth.updateUser({password});
+     if(error)throw error;
+     await client.auth.signOut();
+     $("accountRecoveryForm").reset();
+     $("accountRecovery").hidden=true;
+     $("accountForm").hidden=false;
+     message("Senha atualizada com sucesso. Entre com sua nova senha.");
+   }catch(error){
+     const code=String(error?.message||"");
+     if(code==="PASSWORD_COMPROMISED")feedback.textContent="Essa senha já apareceu em vazamentos conhecidos. Escolha outra.";
+     else if(code==="HIBP_UNAVAILABLE")feedback.textContent="Não foi possível verificar a segurança da senha. Tente novamente.";
+     else feedback.textContent=friendlyAuthError(error);
+   }finally{button.disabled=false;button.textContent="Salvar nova senha";}
+ });
  let countdownInterval=null;
  function ultimateCountdownMarkup(licenses){
    const ultimate=licenses.filter(item=>String(item.plan||"").toLowerCase()==="ultimate");
