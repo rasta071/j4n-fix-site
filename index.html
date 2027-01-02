@@ -408,6 +408,8 @@ body::after{background:radial-gradient(ellipse at 72% 18%,#38a8ff26 0,transparen
 .suggestion-reply-feedback{grid-column:1/-1;color:#ffb3b3;font-size:11px}
 @media(max-width:560px){.suggestion-reply-form{grid-template-columns:1fr}.suggestion-reply-form .cta{width:100%}.suggestion-message{max-width:100%}}
 
+
+.gift-success-overlay{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;padding:20px;background:#020711dc;backdrop-filter:blur(10px);animation:giftFadeIn .22s ease-out}.gift-success-card{position:relative;width:min(520px,100%);overflow:hidden;text-align:center;border:1px solid #3d9de2;border-radius:24px;padding:34px 28px 28px;background:radial-gradient(ellipse at 50% -20%,#1c5a8d 0,transparent 60%),linear-gradient(150deg,#12243a,#091321 75%);box-shadow:0 24px 100px #000b,0 0 55px #258fe044;animation:giftPop .32s cubic-bezier(.2,.85,.25,1.15)}.gift-success-spark{font-size:46px;line-height:1;margin-bottom:16px;color:#8ed2ff;text-shadow:0 0 25px #38a8ff99}.gift-success-card .gift-kicker{display:inline-block;border:1px solid #4c9ed5;background:#12395a;color:#bde4ff;border-radius:99px;padding:7px 12px;font-size:11px;font-weight:900;letter-spacing:.13em}.gift-success-card h2{font-size:clamp(26px,5vw,36px);line-height:1.12;letter-spacing:-.04em;margin:18px 0 12px;color:#f5faff}.gift-success-card p{font-size:15px;line-height:1.7;color:#c1d5e9;margin:0 auto 22px;max-width:410px}.gift-success-card p strong{color:#fff}.gift-success-card .cta{width:100%;min-height:48px}.gift-success-close{position:absolute;right:12px;top:12px;width:36px;height:36px;border-radius:50%;border:1px solid #355675;background:#0a1727;color:#dceeff;font-size:22px;cursor:pointer}.gift-success-close:hover{background:#173451}@keyframes giftFadeIn{from{opacity:0}to{opacity:1}}@keyframes giftPop{from{opacity:0;transform:translateY(14px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
 </style>
   <meta name="google-site-verification" content="QSCRgP0j49eLAZWQL4KR6r7pL720dTsBUhAObSXVYJw" />
 </head>
@@ -621,6 +623,18 @@ body::after{background:radial-gradient(ellipse at 72% 18%,#38a8ff26 0,transparen
  function statusText(status){
    return ({active:"Ativa",pending:"Aguardando pagamento",past_due:"Pagamento em atraso",canceled:"Cancelada",refunded:"Reembolsada",suspended:"Suspensa",revoked:"Revogada",expired:"Expirada",paid:"Pago",failed:"Falhou",chargeback:"Chargeback"})[status]||status||"—";
  }
+ function showGiftSuccessPopup(){
+   const old=document.getElementById("giftSuccessPopup");if(old)old.remove();
+   const overlay=document.createElement("div");
+   overlay.id="giftSuccessPopup";overlay.className="gift-success-overlay";
+   overlay.innerHTML='<section class="gift-success-card" role="dialog" aria-modal="true" aria-labelledby="giftSuccessTitle"><button class="gift-success-close" type="button" aria-label="Fechar">×</button><div class="gift-success-spark" aria-hidden="true">✦ ✧ ✦</div><span class="gift-kicker">PRESENTE ESPECIAL J4N FIX</span><h2 id="giftSuccessTitle">PARABÉNS! VOCÊ GANHOU UM PRESENTE!</h2><p>Você recebeu o <strong>J4N Fix Ultimate permanente</strong>! Seu presente foi resgatado com sucesso e já está vinculado à sua conta. Aproveite todos os recursos, <strong>sem mensalidade e sem data de expiração</strong>.</p><button class="cta" type="button">Oba! Quero aproveitar meu Ultimate</button></section>';
+   document.body.appendChild(overlay);
+   const close=()=>overlay.remove();
+   overlay.querySelector(".gift-success-close").addEventListener("click",close);
+   overlay.querySelector(".cta").addEventListener("click",close);
+   overlay.addEventListener("click",event=>{if(event.target===overlay)close();});
+   overlay.querySelector(".cta").focus();
+ }
  async function loadAccount(){
    const {data:{session}}=await client.auth.getSession();
    if(!session){window.__j4nSupportAdmin=false;showDashboard(false);return;}
@@ -690,8 +704,8 @@ body::after{background:radial-gradient(ellipse at 72% 18%,#38a8ff26 0,transparen
          throw new Error(detail);
        }
        if(!redeemData?.success)throw new Error(redeemData?.error||"O servidor não confirmou o resgate.");
-       feedback.textContent="Ultimate permanente resgatado e vinculado ao e-mail desta conta. Atualizando...";
        giftRedeemForm.reset();
+       showGiftSuccessPopup();
        await loadAccount();
      }catch(error){
        feedback.textContent=error.message||"Erro ao resgatar a KEY.";
