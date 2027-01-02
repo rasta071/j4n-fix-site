@@ -26,7 +26,7 @@ main{padding:34px 0 70px}.intro h1{font-size:clamp(28px,5vw,42px);margin:0 0 8px
 </style>
 </head>
 <body>
-<header><div class="wrap nav"><a class="brand" href="./">J4N <span>FIX</span> · ADM</a><div class="nav-actions"><button class="btn" id="openKeygen" type="button">Gerar KEY</button><button class="btn" id="openSupport" type="button" hidden>Suporte</button><button class="btn" id="logout">Sair</button></div></div></header>
+<header><div class="wrap nav"><a class="brand" href="./">J4N <span>FIX</span> · ADM</a><div class="nav-actions"><button class="btn" id="openKeygen" type="button" hidden>Gerar KEY</button><button class="btn" id="openSupport" type="button" hidden>Suporte</button><button class="btn" id="logout">Sair</button></div></div></header>
 <main class="wrap">
 <section class="intro"><h1>Central de atendimento</h1><p>Caixa de entrada privada para analisar sugestões, responder clientes e atualizar o andamento de cada solicitação.</p></section>
 <div id="state" class="notice">Verificando acesso administrativo...</div>
@@ -70,6 +70,7 @@ main{padding:34px 0 70px}.intro h1{font-size:clamp(28px,5vw,42px);margin:0 0 8px
    const {data:{user}}=await db.auth.getUser();
    if(!user?.app_metadata?.support_admin){$("state").textContent="Acesso negado. Esta conta não possui permissão administrativa para o suporte.";return;}
    adminUser=user;
+   $("openKeygen").hidden=false;
    $("state").hidden=true;$("workspace").hidden=false;
    await load();
  }
