@@ -626,14 +626,17 @@ body::after{background:radial-gradient(ellipse at 72% 18%,#38a8ff26 0,transparen
  function showGiftSuccessPopup(){
    const old=document.getElementById("giftSuccessPopup");if(old)old.remove();
    const overlay=document.createElement("div");
-   overlay.id="giftSuccessPopup";overlay.className="gift-success-overlay";
+   overlay.id="giftSuccessPopup";
+   overlay.setAttribute("role","presentation");
+   overlay.style.cssText="position:fixed!important;inset:0!important;z-index:2147483647!important;display:grid!important;place-items:center!important;padding:20px!important;background:rgba(2,7,17,.88)!important;backdrop-filter:blur(10px)!important;";
    overlay.innerHTML='<section class="gift-success-card" role="dialog" aria-modal="true" aria-labelledby="giftSuccessTitle"><button class="gift-success-close" type="button" aria-label="Fechar">×</button><div class="gift-success-spark" aria-hidden="true">✦ ✧ ✦</div><span class="gift-kicker">PRESENTE ESPECIAL J4N FIX</span><h2 id="giftSuccessTitle">PARABÉNS! VOCÊ GANHOU UM PRESENTE!</h2><p>Você recebeu o <strong>J4N Fix Ultimate permanente</strong>! Seu presente foi resgatado com sucesso e já está vinculado à sua conta. Aproveite todos os recursos, <strong>sem mensalidade e sem data de expiração</strong>.</p><button class="cta" type="button">Oba! Quero aproveitar meu Ultimate</button></section>';
    document.body.appendChild(overlay);
-   const close=()=>overlay.remove();
+   document.body.style.overflow="hidden";
+   const close=()=>{overlay.remove();document.body.style.overflow="";};
    overlay.querySelector(".gift-success-close").addEventListener("click",close);
    overlay.querySelector(".cta").addEventListener("click",close);
    overlay.addEventListener("click",event=>{if(event.target===overlay)close();});
-   overlay.querySelector(".cta").focus();
+   requestAnimationFrame(()=>overlay.querySelector(".cta")?.focus());
  }
  async function loadAccount(){
    const {data:{session}}=await client.auth.getSession();
@@ -705,8 +708,8 @@ body::after{background:radial-gradient(ellipse at 72% 18%,#38a8ff26 0,transparen
        }
        if(!redeemData?.success)throw new Error(redeemData?.error||"O servidor não confirmou o resgate.");
        giftRedeemForm.reset();
-       showGiftSuccessPopup();
        await loadAccount();
+       showGiftSuccessPopup();
      }catch(error){
        feedback.textContent=error.message||"Erro ao resgatar a KEY.";
      }finally{
