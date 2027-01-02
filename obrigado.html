@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#070b09">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<title>Obrigado pela compra | J4N Fix</title>
+<style>
+:root{color-scheme:dark;--bg:#070b09;--panel:#101713;--line:#25362c;--green:#39e681;--muted:#a7b5ac;--white:#f4faf6}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:radial-gradient(ellipse at 50% -20%,#153321 0,transparent 48%),var(--bg);color:var(--white);font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}
+main{width:min(100%,620px);padding:clamp(24px,5vw,42px);border:1px solid var(--line);border-radius:24px;background:linear-gradient(145deg,#111a14,#0b110d);box-shadow:0 28px 90px #0008;text-align:center}
+.brand{font-size:22px;font-weight:950;letter-spacing:-1px}.brand span{color:var(--green)}
+.mark{width:68px;height:68px;margin:30px auto 18px;border-radius:22px;display:grid;place-items:center;border:1px solid #28633f;background:#10291a;color:var(--green);font-size:34px}
+h1{font-size:clamp(28px,5vw,40px);letter-spacing:-.04em;margin:0 0 12px}p{color:var(--muted);line-height:1.7;margin:0 auto 16px;max-width:490px}
+.status{margin:22px 0;padding:15px;border:1px solid #2b4033;border-radius:13px;background:#080f0b;text-align:left}
+.status strong{display:block;color:var(--green);margin-bottom:5px}.actions{display:flex;flex-wrap:wrap;justify-content:center;gap:11px;margin-top:24px}
+a,button{font:inherit;font-weight:800;border-radius:10px;padding:13px 18px;cursor:pointer;text-decoration:none}
+.primary{border:0;background:var(--green);color:#06120a}.secondary{border:1px solid #314238;background:transparent;color:#d9e5dd}
+small{display:block;margin-top:20px;color:#819087;line-height:1.6}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<main>
+ <a class="brand" href="./">J4N <span>FIX</span></a>
+ <div class="mark" id="mark" aria-hidden="true">✓</div>
+ <h1 id="heading">Obrigado por escolher o J4N Fix!</h1>
+ <p id="intro">Estamos verificando se a compra aprovada já foi vinculada à sua conta.</p>
+ <div class="status" aria-live="polite"><strong id="statusTitle">Conferindo sua compra…</strong><span id="statusText">A confirmação pode levar alguns instantes. Não feche esta página.</span></div>
+ <div class="actions">
+  <a class="primary" id="accountLink" href="./#conta">Acessar minha conta</a>
+  <button class="secondary" id="checkAgain" type="button">Verificar novamente</button>
+  <a class="secondary" href="./">Voltar ao site</a>
+ </div>
+ <small>Por segurança, a confirmação exibida aqui depende dos registros de pagamento e licença. Abrir esta página, por si só, não confirma uma compra.</small>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
+<script>
+(()=>{
+ const SUPABASE_URL="https://nkgwturbjulxorbxuzza.supabase.co";
+ const SUPABASE_KEY="sb_publishable_jch4DPHzwgfqfERTSdaUzg_K4cgcDG0";
+ const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+ const $=id=>document.getElementById(id);
+ let checking=false;
+ async function verify(){
+  if(checking)return;checking=true;$("checkAgain").disabled=true;
+  $("statusTitle").textContent="Conferindo sua compra…";
+  $("statusText").textContent="Consultando os registros seguros de pagamento e licença.";
+  try{
+   const {data:{session},error:sessionError}=await client.auth.getSession();
+   if(sessionError)throw sessionError;
+   if(!session){
+    $("mark").textContent="↗";
+    $("heading").textContent="Só falta acessar sua conta";
+    $("intro").textContent="A compra pode ter sido aprovada, mas precisamos identificar o titular com segurança.";
+    $("statusTitle").textContent="Entre ou crie sua conta";
+    $("statusText").textContent="Use exatamente o mesmo e-mail informado no checkout da Kiwify. Depois, volte a esta página ou abra Minha conta para consultar a licença.";
+    $("accountLink").textContent="Entrar ou criar conta";
+    return;
+   }
+   const {data,error}=await client.functions.invoke("customer-portal",{method:"GET"});
+   if(error)throw error;
+   if(data?.error)throw new Error(data.error);
+   if(data?.hasPurchases && (data.licenses||[]).length>0){
+    $("mark").textContent="✓";
+    $("heading").textContent="Compra localizada. Obrigado!";
+    $("intro").textContent="Encontramos uma licença vinculada à sua conta J4N Fix.";
+    $("statusTitle").textContent="Compra confirmada no cadastro";
+    const plans=[...new Set(data.licenses.map(x=>x.planName||"J4N Fix"))];
+    $("statusText").textContent="Plano(s): "+plans.join(", ")+". Acesse sua Área do Cliente para consultar a KEY, os detalhes da licença e o instalador, quando disponível.";
+    $("accountLink").textContent="Ver minha licença";
+   }else{
+    $("mark").textContent="…";
+    $("heading").textContent="Estamos aguardando a vinculação";
+    $("intro").textContent="Ainda não encontramos uma licença aprovada vinculada a esta conta.";
+    $("statusTitle").textContent="Pagamento ainda não localizado";
+    $("statusText").textContent="Se você acabou de pagar, aguarde um pouco e tente novamente. Confira também se sua conta usa o mesmo e-mail do checkout. Não faça outra compra enquanto estiver conferindo.";
+    $("accountLink").textContent="Abrir minha conta";
+   }
+  }catch(err){
+   $("statusTitle").textContent="Não foi possível concluir a consulta";
+   $("statusText").textContent="Tente novamente em instantes ou acesse Minha conta. Se o problema continuar, fale com o suporte oficial.";
+   $("mark").textContent="!";
+  }finally{checking=false;$("checkAgain").disabled=false;}
+ }
+ $("checkAgain").addEventListener("click",verify);
+ verify();
+})();
+</script>
+</body></html>
