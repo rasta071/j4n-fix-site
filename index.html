@@ -629,10 +629,10 @@ body::after{background:radial-gradient(ellipse at 72% 18%,#38a8ff26 0,transparen
    const licenses=data.licenses||[];
    const payments=data.payments||[];
    const subscriptions=data.subscriptions||[];
-   // Uma licença Ultimate permanente concedida manualmente pela administração é um presente especial.
+   // Toda licença Ultimate marcada como permanente e sem expiração recebe a mensagem especial, independentemente de ter sido concedida manualmente ou por outro fluxo.
    for(const item of licenses){
-     const subscription=subscriptions.find(entry=>entry.id===item.subscriptionId);
-     item.giftedPermanent=String(item.plan||"").toLowerCase()==="ultimate"&&item.permanent===true&&subscription?.provider==="manual_test";
+     const noExpiry=!item.expiresAt&&!item.expires_at&&!item.currentPeriodEnd&&!item.current_period_end;
+     item.giftedPermanent=String(item.plan||"").toLowerCase()==="ultimate"&&item.permanent===true&&noExpiry;
    }
    let out=ultimateCountdownMarkup(licenses);
    if(!data.hasPurchases){
