@@ -48,6 +48,10 @@ main{padding:34px 0 70px}.intro h1{font-size:clamp(28px,5vw,42px);margin:0 0 8px
    <p class="feedback" id="keygenFeedback" role="status" aria-live="polite"></p>
   </form>
   <div id="keygenResults" hidden></div>
+  <section style="margin-top:24px">
+   <div class="ticket-head"><div><h2 style="margin:0">Histórico de presentes</h2><p class="meta">Registro administrativo das KEYs Ultimate permanentes emitidas.</p></div><button class="btn" id="refreshGiftHistory" type="button">Atualizar histórico</button></div>
+   <div id="giftHistory" class="inbox" style="margin-top:12px"><div class="notice">Carregando histórico...</div></div>
+  </section>
  </article>
 </section>
 </main>
@@ -102,6 +106,16 @@ main{padding:34px 0 70px}.intro h1{font-size:clamp(28px,5vw,42px);margin:0 0 8px
      if(error)await load();
    }));
  }
+ async function loadGiftHistory(){
+   const target=$("giftHistory");
+   target.innerHTML='<div class="notice">Carregando histórico...</div>';
+   const {data,error}=await db.from("admin_gift_key_audit")
+     .select("id,license_id,recipient_email,created_at")
+     .order("created_at",{ascending:false}).limit(30);
+   if(error){target.innerHTML='<div class="notice">Não foi possível carregar o histórico administrativo.</div>';return;}
+   if(!data?.length){target.innerHTML='<div class="notice">Nenhum presente emitido por este gerador ainda.</div>';return;}
+   target.innerHTML=data.map(item=>'<article class="ticket" style="padding:12px"><div class="ticket-head"><div><b>'+esc(item.recipient_email)+'</b><div class="meta">KEY ID: '+esc(String(item.license_id).slice(0,8))+'…</div></div><span class="meta">'+date(item.created_at)+'</span></div></article>').join("");
+ }
  function showView(view){
    const keygen=view==="keygen";
    $("workspace").hidden=keygen;
@@ -110,7 +124,8 @@ main{padding:34px 0 70px}.intro h1{font-size:clamp(28px,5vw,42px);margin:0 0 8px
    $("openSupport").hidden=!keygen;
    if(keygen)$("keygenCode").focus();
  }
- $("openKeygen").addEventListener("click",()=>showView("keygen"));
+ $("openKeygen").addEventListener("click",()=>{showView("keygen");loadGiftHistory();});
+ $("refreshGiftHistory").addEventListener("click",loadGiftHistory);
  $("openSupport").addEventListener("click",()=>showView("support"));
  $("backSupport").addEventListener("click",()=>showView("support"));
  $("keygenForm").addEventListener("submit",async(event)=>{
@@ -144,6 +159,7 @@ main{padding:34px 0 70px}.intro h1{font-size:clamp(28px,5vw,42px);margin:0 0 8px
      });
      $("keygenCode").value="";
      feedback.textContent="Autorização consumida. A geração foi concluída.";
+     await loadGiftHistory();
    }catch(error){
      feedback.textContent=error.message||"Falha ao gerar KEYs.";
    }finally{button.disabled=false;button.textContent="Validar código e gerar KEY";}
