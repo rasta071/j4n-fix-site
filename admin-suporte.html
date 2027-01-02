@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#070b12">
+<title>Suporte administrativo | J4N Fix</title>
+<link rel="icon" href="favicon.svg">
+<style>
+:root{color-scheme:dark;--bg:#070b12;--panel:#0e1725;--line:#263d58;--blue:#38a8ff;--text:#f2f7ff;--muted:#91a7c0}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#102b48 0,transparent 48%),var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif}
+.wrap{width:min(1100px,calc(100% - 32px));margin:auto}header{border-bottom:1px solid #1b2d43;background:#080e18eF;position:sticky;top:0;z-index:2;backdrop-filter:blur(12px)}
+.nav{height:68px;display:flex;align-items:center;justify-content:space-between;gap:12px}.brand{font-size:21px;font-weight:900;letter-spacing:-.05em}.brand span{color:var(--blue)}a{color:#a8d9ff;text-decoration:none}
+button,select,textarea{font:inherit}.btn{border:1px solid #315477;background:#10243a;color:#e5f3ff;border-radius:9px;padding:10px 14px;cursor:pointer}.btn.primary{background:#1689e8;border-color:#1689e8;color:white;font-weight:800}.btn:disabled{opacity:.5;cursor:wait}
+main{padding:34px 0 70px}.intro h1{font-size:clamp(28px,5vw,42px);margin:0 0 8px;letter-spacing:-.04em}.intro p{color:var(--muted);margin:0 0 22px;line-height:1.6}
+.notice{border:1px solid var(--line);background:var(--panel);padding:20px;border-radius:14px;color:var(--muted);line-height:1.6}
+.toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:20px 0}.count{font-size:13px;color:var(--muted)}
+.inbox{display:grid;gap:14px}.ticket{border:1px solid var(--line);background:linear-gradient(145deg,#101d2d,#0b121d);border-radius:15px;padding:18px;display:grid;gap:12px}
+.ticket-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}.ticket h2{font-size:18px;margin:0 0 5px}.meta{color:var(--muted);font-size:12px;line-height:1.6}
+.tag{border:1px solid #315477;border-radius:99px;color:#9bd3ff;padding:5px 9px;font-size:10px;text-transform:uppercase;font-weight:800}
+.original{border-left:2px solid var(--blue);background:#0b1b2c;border-radius:0 10px 10px 0;padding:12px}.original b,.msg b{font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:#8bcaff}.original p,.msg p{font-size:13px;line-height:1.6;color:#e0ebf8;margin:6px 0 0;overflow-wrap:anywhere}
+.thread{display:grid;gap:8px}.msg{max-width:92%;padding:11px 12px;border:1px solid #263d58;background:#101d2d;border-radius:11px}.msg.admin{justify-self:start;background:#0b2138;border-color:#2366a0}.msg.customer{justify-self:end}
+.reply{display:grid;grid-template-columns:1fr auto;gap:9px;align-items:end}.reply textarea{width:100%;min-height:70px;resize:vertical;background:#070d16;border:1px solid #29415d;border-radius:9px;padding:11px;color:var(--text)}
+.actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.actions select{background:#080f19;border:1px solid #315477;color:var(--text);border-radius:8px;padding:9px}
+.feedback{grid-column:1/-1;color:#9bd3ff;font-size:12px;min-height:16px}
+@media(max-width:600px){.reply{grid-template-columns:1fr}.reply .btn{width:100%}.ticket{padding:14px}.msg{max-width:100%}}
+</style>
+</head>
+<body>
+<header><div class="wrap nav"><a class="brand" href="./">J4N <span>FIX</span> · SUPORTE</a><button class="btn" id="logout">Sair</button></div></header>
+<main class="wrap">
+<section class="intro"><h1>Central de atendimento</h1><p>Caixa de entrada privada para analisar sugestões, responder clientes e atualizar o andamento de cada solicitação.</p></section>
+<div id="state" class="notice">Verificando acesso administrativo...</div>
+<section id="workspace" hidden>
+<div class="toolbar"><span class="count" id="count"></span><button class="btn" id="refresh">Atualizar caixa de entrada</button></div>
+<div class="inbox" id="inbox"></div>
+</section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
+<script>
+(()=>{
+ const URL="https://nkgwturbjulxorbxuzza.supabase.co";
+ const KEY="sb_publishable_jch4DPHzwgfqfERTSdaUzg_K4cgcDG0";
+ const db=window.supabase.createClient(URL,KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+ const $=id=>document.getElementById(id);
+ const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ const date=v=>v?new Date(v).toLocaleString("pt-BR"):"—";
+ const statuses={received:"Recebida",reviewing:"Em análise",planned:"Planejada",implemented:"Implementada",declined:"Não aprovada"};
+ let adminUser=null;
+ async function init(){
+   let {data:{session}}=await db.auth.getSession();
+   if(!session){$("state").innerHTML='Entre com a conta Google autorizada para administrar o suporte.<br><br><button class="btn primary" id="login">Entrar como administrador</button>';$("login").onclick=()=>db.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.href}});return;}
+   const refreshed=await db.auth.refreshSession();
+   if(refreshed.data?.session) session=refreshed.data.session;
+   const {data:{user}}=await db.auth.getUser();
+   if(!user?.app_metadata?.support_admin){$("state").textContent="Acesso negado. Esta conta não possui permissão administrativa para o suporte.";return;}
+   adminUser=user;
+   $("state").hidden=true;$("workspace").hidden=false;
+   await load();
+ }
+ async function load(){
+   $("inbox").innerHTML='<div class="notice">Carregando solicitações...</div>';
+   const {data:suggestions,error}=await db.from("customer_portal_suggestions").select("id,user_id,customer_email,category,title,description,status,created_at").order("created_at",{ascending:false}).limit(100);
+   if(error){$("inbox").innerHTML='<div class="notice">Não foi possível carregar a caixa de entrada: '+esc(error.message)+'</div>';return;}
+   $("count").textContent=(suggestions?.length||0)+" solicitações";
+   if(!suggestions?.length){$("inbox").innerHTML='<div class="notice">Nenhuma sugestão recebida até agora.</div>';return;}
+   const ids=suggestions.map(s=>s.id);
+   const {data:messages,error:messageError}=await db.from("customer_portal_suggestion_messages").select("id,suggestion_id,author_id,sender_role,message,created_at").in("suggestion_id",ids).order("created_at",{ascending:true});
+   if(messageError){$("inbox").innerHTML='<div class="notice">Solicitações carregadas, mas houve erro ao carregar as conversas.</div>';return;}
+   $("inbox").innerHTML=suggestions.map(s=>{
+     const thread=(messages||[]).filter(m=>m.suggestion_id===s.id);
+     return '<article class="ticket"><div class="ticket-head"><div><h2>'+esc(s.title)+'</h2><div class="meta">'+esc(s.customer_email)+' · '+esc(s.category)+' · '+date(s.created_at)+'</div></div><span class="tag">'+esc(statuses[s.status]||s.status)+'</span></div><div class="original"><b>Mensagem original do cliente</b><p>'+esc(s.description).replace(/\n/g,"<br>")+'</p></div><div class="thread">'+(thread.length?thread.map(m=>'<div class="msg '+(m.sender_role==="admin"?"admin":"customer")+'"><b>'+(m.sender_role==="admin"?"Suporte J4N Fix":"Cliente")+' · '+date(m.created_at)+'</b><p>'+esc(m.message).replace(/\n/g,"<br>")+'</p></div>').join(""):'<p class="meta">Nenhuma resposta enviada ainda.</p>')+'</div><form class="reply" data-id="'+esc(s.id)+'"><textarea maxlength="5000" required placeholder="Escreva a resposta do suporte..."></textarea><button class="btn primary" type="submit">Enviar resposta</button><div class="feedback" aria-live="polite"></div></form><div class="actions"><label class="meta" for="status-'+esc(s.id)+'">Andamento:</label><select id="status-'+esc(s.id)+'" data-status-id="'+esc(s.id)+'">'+Object.entries(statuses).map(([v,l])=>'<option value="'+v+'" '+(s.status===v?"selected":"")+'>'+l+'</option>').join("")+'</select><span class="meta" id="status-feedback-'+esc(s.id)+'"></span></div></article>';
+   }).join("");
+   $("inbox").querySelectorAll(".reply").forEach(form=>form.addEventListener("submit",async e=>{
+     e.preventDefault();const button=form.querySelector("button"),area=form.querySelector("textarea"),feedback=form.querySelector(".feedback"),value=area.value.trim();if(!value)return;
+     button.disabled=true;button.textContent="Enviando...";
+     const {error}=await db.from("customer_portal_suggestion_messages").insert({suggestion_id:form.dataset.id,author_id:adminUser.id,sender_role:"admin",message:value});
+     button.disabled=false;button.textContent="Enviar resposta";
+     if(error){feedback.textContent="Falha ao enviar: "+error.message;return;}
+     await load();
+   }));
+   $("inbox").querySelectorAll("[data-status-id]").forEach(select=>select.addEventListener("change",async()=>{
+     const feedback=$("status-feedback-"+select.dataset.statusId);
+     const {error}=await db.from("customer_portal_suggestions").update({status:select.value}).eq("id",select.dataset.statusId);
+     feedback.textContent=error?"Não foi possível atualizar o status.":"Status atualizado.";
+     if(error)await load();
+   }));
+ }
+ $("refresh").addEventListener("click",load);
+ $("logout").addEventListener("click",async()=>{await db.auth.signOut();location.href="./";});
+ init().catch(error=>{$("state").hidden=false;$("state").textContent="Erro ao iniciar o suporte: "+(error.message||"tente novamente.");});
+})();
+</script>
+</body>
+</html>
