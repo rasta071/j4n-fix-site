@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#070b09">
+<meta name="theme-color" content="#070a12">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <title>Obrigado pela compra | J4N Fix</title>
 <style>
@@ -68,24 +68,24 @@ small{display:block;margin-top:20px;color:#8fa6c2;line-height:1.6}
    const {data,error}=await client.functions.invoke("customer-portal",{method:"GET"});
    if(error)throw error;
    if(data?.error)throw new Error(data.error);
-   if(data?.hasPurchases && (data.licenses||[]).length>0){
+   if(data?.purchaseVerified === true){
     $("mark").textContent="✓";
     $("heading").textContent="Compra localizada. Obrigado!";
     $("intro").textContent="Encontramos uma licença vinculada à sua conta J4N Fix.";
     $("statusTitle").textContent="Compra confirmada no cadastro";
-    const plans=[...new Set(data.licenses.map(x=>x.planName||"J4N Fix"))];
+    const plans=Array.isArray(data.verifiedPlans) && data.verifiedPlans.length ? data.verifiedPlans : ["J4N Fix"];
     $("statusText").textContent="Plano(s): "+plans.join(", ")+". Acesse sua Área do Cliente para consultar a KEY, os detalhes da licença e o instalador, quando disponível.";
     $("accountLink").textContent="Ver minha licença";
    }else{
     $("mark").textContent="…";
-    $("heading").textContent="Estamos aguardando a vinculação";
+    $("heading").textContent="Não foi possível confirmar sua compra ainda";
     $("intro").textContent="Ainda não encontramos uma licença aprovada vinculada a esta conta.";
-    $("statusTitle").textContent="Pagamento ainda não localizado";
-    $("statusText").textContent="Se você acabou de pagar, aguarde um pouco e tente novamente. Confira também se sua conta usa o mesmo e-mail do checkout. Não faça outra compra enquanto estiver conferindo.";
+    $("statusTitle").textContent="Compra não confirmada";
+    $("statusText").textContent="Não encontramos um pagamento aprovado da Kiwify vinculado a uma licença desta conta. Se você acabou de pagar, aguarde alguns instantes e verifique novamente. Confira se entrou com o mesmo e-mail usado no checkout. Esta página só exibirá a confirmação depois de validar o pagamento real.";
     $("accountLink").textContent="Abrir minha conta";
    }
   }catch(err){
-   $("statusTitle").textContent="Não foi possível concluir a consulta";
+   $("heading").textContent="Não foi possível verificar a compra";\n   $("statusTitle").textContent="Erro na verificação";
    $("statusText").textContent="Tente novamente em instantes ou acesse Minha conta. Se o problema continuar, fale com o suporte oficial.";
    $("mark").textContent="!";
   }finally{checking=false;$("checkAgain").disabled=false;}
