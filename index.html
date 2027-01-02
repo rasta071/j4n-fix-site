@@ -645,8 +645,9 @@ body::after{background:radial-gradient(ellipse at 72% 18%,#38a8ff26 0,transparen
      item.giftedPermanent=String(item.plan||"").toLowerCase()==="ultimate"&&item.permanent===true&&noExpiry;
    }
    let out=ultimateCountdownMarkup(licenses);
-   if(!data.hasPurchases){
-     out=ultimateCountdownMarkup(licenses)+'<div class="account-empty">'+esc(data.message||"Nenhuma compra aprovada encontrada para este e-mail.")+'<br><br>Quando comprar pela Kiwify, use este mesmo e-mail para vincular a compra à sua conta. Depois da confirmação do pagamento, entre novamente nesta área para consultar sua KEY e baixar o instalador J4N Fix (.exe).<br><br><a class="cta" href="#planos">Escolher meu plano</a></div>';
+   out+='<section class="suggestion-panel" style="margin-bottom:18px"><h4>Resgatar Ultimate permanente</h4><p>Recebeu uma KEY de presente ou de uma live? Entre na sua conta, confirme seu e-mail e informe o código abaixo. A primeira conta que concluir o resgate ficará vinculada à KEY. Cada código pode ser usado uma única vez.</p><form class="suggestion-form" id="giftRedeemForm"><label>KEY de resgate<input id="giftRedeemInput" type="text" minlength="24" maxlength="24" required autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="J4NF-XXXX-XXXX-XXXX-XXXX"></label><button class="cta" id="giftRedeemButton" type="submit">Resgatar Ultimate permanente</button><p class="account-message" id="giftRedeemMessage" aria-live="polite"></p></form></section>';
+   if(!licenses.length){
+     out+='<div class="account-empty">'+esc(data.message||"Ainda não há uma licença vinculada a esta conta.")+'<br><br>Se você comprou, entre com o mesmo e-mail usado no checkout da Kiwify. Se recebeu uma KEY permanente, resgate-a no campo acima.<br><br><a class="cta" href="#planos">Escolher meu plano</a></div>';
    } else {
      out+='<div class="account-grid">';
      for(const item of licenses){
@@ -656,7 +657,6 @@ body::after{background:radial-gradient(ellipse at 72% 18%,#38a8ff26 0,transparen
        out+='<article class="account-license"><h4>J4N Fix '+esc(item.planName)+'</h4><p class="account-meta">Acesso: <strong>'+esc(statusText(item.status))+'</strong><br>Validade: '+esc(expiry)+'<br>Compra/liberação: '+fmtDate(item.purchasedAt)+'<br>Limite: '+esc(item.maxDevices||1)+' computador</p>'+device+key+'</article>';
      }
      out+='</div>';
-     if(!licenses.length) out+='<div class="account-empty">Encontramos seu cadastro, mas ainda não há uma KEY vinculada.</div>';
    }
    const installerUrl=typeof data.installerDownloadUrl==="string"&&/^https:\/\//i.test(data.installerDownloadUrl)?data.installerDownloadUrl:"";
    if(licenses.length){
@@ -676,6 +676,29 @@ body::after{background:radial-gradient(ellipse at 72% 18%,#38a8ff26 0,transparen
    } else out+='<p class="account-muted">Nenhum pagamento registrado.</p>';
    out+='</div>';
    $("accountContent").innerHTML=out;
+   const giftRedeemForm=$("accountContent").querySelector("#giftRedeemForm");
+   if(giftRedeemForm) giftRedeemForm.addEventListener("submit",async(event)=>{
+     event.preventDefault();
+     const button=$("giftRedeemButton"),feedback=$("giftRedeemMessage"),key=$("giftRedeemInput").value.trim().toUpperCase().replace(/\\s+/g,"");
+     button.disabled=true;button.textContent="Validando KEY...";
+     feedback.textContent="";
+     try{
+       const {data:redeemData,error:redeemError}=await client.functions.invoke("gift-key-redeem",{body:{key}});
+       if(redeemError){
+         let detail=redeemError.message||"Não foi possível resgatar a KEY.";
+         try{const body=await redeemError.context.json();if(body?.error)detail=body.error;}catch{}
+         throw new Error(detail);
+       }
+       if(!redeemData?.success)throw new Error(redeemData?.error||"O servidor não confirmou o resgate.");
+       feedback.textContent="Ultimate permanente resgatado e vinculado ao e-mail desta conta. Atualizando...";
+       giftRedeemForm.reset();
+       await loadAccount();
+     }catch(error){
+       feedback.textContent=error.message||"Erro ao resgatar a KEY.";
+     }finally{
+       button.disabled=false;button.textContent="Resgatar Ultimate permanente";
+     }
+   });
    startUltimateCountdown();
    await loadSuggestions();
    $("accountContent").querySelectorAll("[data-copy-key]").forEach(btn=>btn.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(btn.dataset.copyKey);btn.textContent="Copiada!";setTimeout(()=>btn.textContent="Copiar",1400);}catch{btn.textContent="Selecione a KEY";}}));
